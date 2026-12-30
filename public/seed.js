@@ -303,6 +303,7 @@ const original = {
     ]
   ],
   "storeConfig": {
+    "currency": "USD",
     "freeShipping": 99,
     "giftThreshold": 159,
     "shipping": 8

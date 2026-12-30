@@ -11,14 +11,14 @@ function openDemo(href='http://127.0.0.1:4173/') {
   const el = () => ({focus(){}, remove(){}, setAttribute(){}, appendChild(){}, contentWindow:{}});
   for (const [,id] of read('index.html').matchAll(/ id="([^"]+)"/g)) nodes[id]=el();
   nodes.address.value=read('index.html').match(/id="address"[^>]*value="([^"]+)"/)[1];
-  const document={createElement: el, getElementById: id => nodes[id]};
+  const document={documentElement:{},createElement: el, getElementById: id => nodes[id],querySelector:()=>null};
   const window={};
-  runInNewContext(read('seed.js')+'\n'+read('demo.js'), {window,document,structuredClone,URL,location:{href}});
+  runInNewContext(['seed.js','catalog-locales.js','language.js','demo.js'].map(read).join('\n'), {window,document,structuredClone,URL,location:{href},history:{replaceState(){}}});
   return {demo:window.demo, nodes};
 }
 
 test('local script syntax and relative assets', () => {
-  for(const js of ['front/shop.js','manage/admin.js','manage/crop.js']) new Script(read(js),{filename:js});
+  for(const js of ['front/messages.js','front/shop.js','manage/admin.js','manage/crop.js']) new Script(read(js),{filename:js});
   for(const file of ['index.html','front/index.html','manage/index.html','demo.css','front/style.css','manage/admin.css','manage/crop.css']){
     for(const match of read(file).matchAll(/(?:src="|href="|url\()([^")#]+)[")]/g)){
       const path=match[1];
@@ -67,6 +67,34 @@ test('banner visibility and reset', () => {
 
 test('sharing from a custom base URL', () => {
   const {nodes}=openDemo('https://example.com/nini-island-demo/index.html');
-  assert.equal(nodes.address.value,'https://example.com/nini-island-demo/');
+  assert.equal(nodes.address.value,'https://example.com/nini-island-demo/?lang=zh');
   assert.equal(nodes.qr.hidden,true);
+});
+
+test('language changes preserve edits, translate defaults and keep USD prices',()=>{
+  const {demo,nodes}=openDemo('https://nini-island-demo.proudserval32.chatgpt.site/?lang=en');
+  const view=demo.read();
+  assert.equal(view.products[0].name,'Strawberry Mochi Cat');
+  assert.equal(demo.money(view.products[0].price),'$49.00');
+  assert.equal(view.storeConfig.currency,'USD');
+  assert.equal(nodes.address.value,'https://nini-island-demo.proudserval32.chatgpt.site/?lang=en');
+  assert.match(nodes.qr.src,/share-en.png/);
+  view.products[0].discount=8.5;
+  view.products[1].name='My own title';
+  view.banners.reverse();
+  demo.save(view.products,view.banners);
+  nodes.language.value='ar';
+  nodes.language.onchange();
+  assert.equal(demo.live().products[0].name,'قطة الموتشي بالفراولة');
+  assert.equal(demo.live().products[1].name,'My own title');
+  assert.equal(demo.live().products[0].price,41.65);
+  assert.match(demo.money(41.65),/\$41\.65/);
+  assert.match(nodes.qr.src,/share-ar.png/);
+  nodes.language.value='zh';
+  nodes.language.onchange();
+  assert.equal(nodes.address.value,'https://nini-island-demo.proudserval32.chatgpt.site/?lang=zh');
+  assert.match(nodes.qr.src,/share\.png/);
+  assert.equal(demo.live().products[0].name,'草莓糯米喵');
+  assert.equal(demo.live().products[1].name,'My own title');
+  assert.equal(demo.live().banners[0][1],'拉一拉，');
 });

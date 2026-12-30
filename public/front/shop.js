@@ -26,7 +26,6 @@ function icon(key) {
   return `<svg class="ico i-${key}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyphs[key]}</svg>`;
 }
 $$('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i));
-$$('[data-value]').forEach(el=>el.textContent='¥'+storeConfig[el.dataset.value]);
 $('.footer-brand').append($('.brand').cloneNode(true));
 const panel=$('#panel');
 const byId=id=> products.find(p=>p.id===Number(id));
@@ -35,11 +34,33 @@ const picturePath=src=>src;
 const pic=p=>picturePath(p.image,`p${String(p.id).padStart(2,'0')}`);
 const tag=n=>feelTypes[n-1][0];
 const cents=price=>Math.round(price*100);
-const cost=price=>'¥'+(cents(price)/100).toFixed(2).replace(/\.00$/,'');
+const cost=parent.demo.money;
+function translateShop(){
+  const {lang}=parent.demo;
+  document.documentElement.lang=lang==='zh'?'zh-CN':lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  $$('[data-msg]').forEach(el=>el.textContent=tr(el.dataset.msg));
+  $$('[data-label]').forEach(el=>el.setAttribute('aria-label',tr(el.dataset.label)));
+  $('.hero').setAttribute('aria-roledescription',tr('carousel'));
+  $('meta[name="description"]').content=tr('description');
+  if($('#announcement')){
+    $('#shipping-promo').textContent=tr('shippingPromo',cost(storeConfig.freeShipping));
+    $('#gift-promo').textContent=tr('giftPromo',cost(storeConfig.giftThreshold));
+  }
+}
+function discountText(p){
+  const pct=Math.round(100-p.discount*10);
+  return parent.demo.t(`${Number(p.discount)} 折`,`${pct}% off`,`خصم ${pct}٪`);
+}
+function combinedTitle(a,b){return a + (parent.demo.lang==='zh'?'':' ') + b}
+function resultCount(n){
+  if(parent.demo.lang==='en')return n===1?'1 result':`${n} results`;
+  return tr('count',n);
+}
 const discounted=p=>p.discount>0 && p.discount<10 && p.originalPrice>p.price;
 function priceView(p,n=1){
   const sale=discounted(p);
-  return `<span class="price-line${sale?' on-sale':''}"><strong class="price">${cost(cents(p.price)*n/100)}</strong>${sale?`<del>${cost(cents(p.originalPrice)*n/100)}</del><b class="discount">${Number(p.discount)} 折</b>`:''}</span>`;
+  return `<span class="price-line${sale?' on-sale':''}"><strong class="price">${cost(cents(p.price)*n/100)}</strong>${sale?`<del>${cost(cents(p.originalPrice)*n/100)}</del><b class="discount">${discountText(p)}</b>`:''}</span>`;
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 // Each page has its own store. Refreshing discards all shopping data.
@@ -65,7 +86,7 @@ clearUnavailable();
 const savedLists=read('lists',[]);
 let lists=Array.isArray(savedLists)?savedLists.filter(l=>Number.isFinite(l?.date)&&l?.items&&Object.entries(l.items).every(validItem)):[];
 let category='all', feel=0, activeSlide=0, selected=0, amount=1, timer, view='', prior='', query='';
-const categoryName=id=>id==='sale'?'折扣专区':categories[id];
+const categoryName=id=>categories[id];
 const categoryButtons=(ids,cls='')=>ids.map(id=>`<button class="${cls}" data-action="category" data-id="${id}">${categoryName(id)}</button>`).join('');
 const basicCats=['all','squeeze','ball','slime'];
 function saleCats(){
@@ -76,16 +97,18 @@ function renderCategories(){
   $('#filters').innerHTML=categoryButtons([...basicCats,'new',...saleCats()],'chip');
   $('.hero [data-action="random"]').hidden=!products.length;
 }
-$('#feels').innerHTML=feelTypes.map(([title,subtitle,bg],i)=>`
+function renderFeels(){
+  $('#feels').innerHTML=feelTypes.map(([title,subtitle,bg],i)=>`
   <button data-action="feel" data-id="${i+1}" class="feel-card" style="--tint:${bg}" aria-pressed="false">
     <img src="../assets/feel${i+1}.webp" alt="" width="112" height="112">
     <strong>${title}</strong><span>${subtitle}</span>
   </button>`).join('');
-function renderBanners(){
+}
+function renderBanners(index=0){
   $('.hero').hidden=!banners.length;
   $('#slides').hidden=banners.length<2;
-  $('#slides').innerHTML=banners.map((banner,i)=>`<button aria-label="${escapeText(banner[1]+banner[2])}" data-action="slide" data-id="${i}"></button>`).join('');
-  setSlide(0,false);
+  $('#slides').innerHTML=banners.map((banner,i)=>`<button aria-label="${escapeText(combinedTitle(banner[1],banner[2]))}" data-action="slide" data-id="${i}"></button>`).join('');
+  setSlide(index,false);
 }
 function setSlide(i,animate=true){
   if(!banners.length) return;
@@ -97,7 +120,7 @@ function setSlide(i,animate=true){
   $('#hero-img').src=picturePath(image,/^hero\d*$/.test(image)?image:'hero');
   $('#hero-img').alt=alt;
   $$('h1 span').forEach((el,k)=>{el.dataset.text=el.textContent=[first,second][k]});
-  $('h1').setAttribute('aria-label',first+second);
+  $('h1').setAttribute('aria-label',combinedTitle(first,second));
   $('#tagline').textContent=sub;
   $('#hero-cta').dataset.id=cat;
   $('#hero-cta span').textContent=cta;
@@ -108,23 +131,23 @@ let touch;
 $('.scene').addEventListener('touchstart',e=> {touch=e.touches[0]},{passive:true});
 $('.scene').addEventListener('touchend',e=>{
   const last=e.changedTouches[0];
-  if(banners.length>1&&touch&&Math.abs(last.clientX-touch.clientX)>60&&Math.abs(last.clientY-touch.clientY)<60) setSlide(activeSlide+(last.clientX<touch.clientX?1:-1));
+  if(banners.length>1&&touch&&Math.abs(last.clientX-touch.clientX)>60&&Math.abs(last.clientY-touch.clientY)<60) setSlide(activeSlide+((last.clientX<touch.clientX?1:-1)*(parent.demo.lang==='ar'?-1:1)));
   touch=null;
 },{passive:true});
 
 function heart(p){
-  return `<button class="heart" data-action="like" data-id="${p.id}" aria-pressed="${liked.has(p.id)}" aria-label="收藏${escapeText(p.name)}">${icon('heart')}</button>`;
+  return `<button class="heart" data-action="like" data-id="${p.id}" aria-pressed="${liked.has(p.id)}" aria-label="${tr('wish',escapeText(p.name))}">${icon('heart')}</button>`;
 }
 function productCard(p){
   return `<article class="card">
     <button class="item" data-action="detail" data-id="${p.id}">
-      <div class="photo"><img src="${pic(p)}" width="508" height="508" loading="lazy" alt="">${p.fresh?'<span class="new">新品</span>':''}</div>
+      <div class="photo"><img src="${pic(p)}" width="508" height="508" loading="lazy" alt="">${p.fresh?`<span class="new">${tr('new')}</span>`:''}</div>
       <h3>${escapeText(p.name)}</h3>
       <span class="meta">${categories[p.type]} · ${tag(p.feels[0])}</span>
       ${priceView(p)}
     </button>
     ${heart(p)}
-    <button class="quick" data-action="add" data-id="${p.id}" aria-label="将${escapeText(p.name)}加入购物袋">${icon('plus')}</button>
+    <button class="quick" data-action="add" data-id="${p.id}" aria-label="${tr('quick',escapeText(p.name))}">${icon('plus')}</button>
   </article>`;
 }
 function renderGrid(){
@@ -132,15 +155,15 @@ function renderGrid(){
   if(feel) result=result.filter(p=>p.feels.includes(feel));
   const sortBy={default:()=>0,new:(a,b)=>(+!!b.fresh)-(+!!a.fresh),high:(a,b)=>b.price-a.price,low:(a,b)=>a.price-b.price};
   result.sort(sortBy[$('#order').value]);
-  $('#list-title').textContent=category==='all'?'岛上好物':categoryName(category);
+  $('#list-title').textContent=category==='all'?tr('catalog'):categoryName(category);
   $$('.chip').forEach(el=>el.setAttribute('aria-pressed',el.dataset.id===category));
   $$('.feel-card').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.id)===feel));
   $('#refine').hidden=!feel;
-  $('#refine').innerHTML=feel?`<button data-action="clear-feel" aria-label="取消手感筛选" style="background:${feelTypes[feel-1][2]}">${tag(feel)} ${icon('x')}</button>找到 ${result.length} 款`:'';
+  $('#refine').innerHTML=feel?`<button data-action="clear-feel" aria-label="${tr('clearFilter')}" style="background:${feelTypes[feel-1][2]}">${tag(feel)} ${icon('x')}</button>${resultCount(result.length)}`:'';
   $('#grid').innerHTML=result.map(productCard).join('')||(
-    !products.length?empty('小岛正在补货','暂时没有在售商品，过会儿再来看看吧。',null):
-    feel?empty('没有匹配的商品','换种手感，看看其他小伙伴吧','clear-feel','清除手感筛选'):
-    empty(category==='sale'?'暂时没有折扣商品':'这个系列正在补货','其他小伙伴也在等你来捏。'));
+    !products.length?empty(tr('restocking'),tr('nothing'),null):
+    feel?empty(tr('noMatch'),tr('tryTexture'),'clear-feel',tr('clearTexture')):
+    empty(category==='sale'?tr('noSale'):tr('restockCollection'),tr('tryMore')));
 }
 function closeDrop(){
   $('#drop').hidden=true;
@@ -166,7 +189,7 @@ function notify(text){
 function updateCounts(){
   const n=Object.values(cart).reduce((a,b)=>a+b,0);
   $('#badge').textContent=n>99?'99+':n;
-  $('.bag-btn').setAttribute('aria-label',`购物袋，${n} 件商品`);
+  $('.bag-btn').setAttribute('aria-label',tr('bagCount',n));
   $('#wish-dot').hidden=!liked.size;
   $$('.heart').forEach(el=>el.setAttribute('aria-pressed',liked.has(Number(el.dataset.id))));
 }
@@ -174,17 +197,17 @@ function toggleLike(id){
   if(liked.has(id)) liked.delete(id); else liked.add(id);
   save('likes',[...liked]);updateCounts();
   if(view==='likes'&&panel.open) showLikes();
-  notify(liked.has(id)?'已收藏，随时回来看看':'已取消收藏');
+  notify(liked.has(id)?tr('liked'):tr('unliked'));
 }
 function changeBag(id,delta){
-  if(!byId(id)){notify('这款商品已下架');return false;}
+  if(!byId(id)){notify(tr('unavailable'));return false;}
   const n=(cart[id]||0)+delta;
-  if(n>99){ notify('每款最多可选 99 件');return false;}
+  if(n>99){ notify(tr('limit'));return false;}
   if(n>0) cart[id]=n; else delete cart[id];
   save('cart',cart);updateCounts();
   return true;
 }
-function empty(title,sub,action='shop',label='逛逛全部'){
+function empty(title,sub,action='shop',label=tr('shopAll')){
   return `<div class="empty"><img src="../assets/feel1.webp" width="94" height="94" alt="">
     <h3>${title}</h3><p>${sub}</p>${action?`<button class="btn yellow" data-action="${action}">${label}</button>`:''}</div>`;
 }
@@ -194,8 +217,8 @@ function showPanel(name,title,content,drawer=false,back=''){
   const restore=open&&name===view;
   view=name;
   panel.className=name+(drawer?' drawer':'');
-  panel.innerHTML=`<div class="panel-top">${back?`<button data-action="${back}" class="back-link">返回</button>`:''}
-      <h2 id="panel-title">${title}</h2><button class="icon-btn close" aria-label="关闭" data-action="close">${icon('x')}</button>
+  panel.innerHTML=`<div class="panel-top">${back?`<button data-action="${back}" class="back-link">${tr('back')}</button>`:''}
+      <h2 id="panel-title">${title}</h2><button class="icon-btn close" aria-label="${tr('close')}" data-action="close">${icon('x')}</button>
     </div><div class="inside">${content}</div><div class="toast" role="status"></div>`;
   if(!open) panel.showModal();
   if(name==='search') $('#query').focus();
@@ -203,14 +226,14 @@ function showPanel(name,title,content,drawer=false,back=''){
   if(restore) $('.inside').scrollTop=scroll;
 }
 function quantity(id,n){
-  return `<div class="quantity"><button data-action="dec" data-id="${id}" aria-label="减少数量" ${n===1?'disabled':''}>${icon('minus')}</button>
-    <span>${n}</span><button data-action="inc" data-id="${id}" aria-label="增加数量" ${n===99?'disabled':''}>${icon('plus')}</button></div>`;
+  return `<div class="quantity"><button data-action="dec" data-id="${id}" aria-label="${tr('reduce')}" ${n===1?'disabled':''}>${icon('minus')}</button>
+    <span>${n}</span><button data-action="inc" data-id="${id}" aria-label="${tr('increase')}" ${n===99?'disabled':''}>${icon('plus')}</button></div>`;
 }
 function showProduct(id,surprise=false,qty=1){
   if(!panel.open||view!=='product') prior=panel.open&&['likes','search','bag'].includes(view)?view:'';
   selected=id;amount=qty;
   const p=byId(id);
-  showPanel('product',surprise?'今天就捏它！':'商品详情',`
+  showPanel('product',surprise?tr('pick'):tr('details'),`
     <div class="product-view">
       <div class="detail-img"><img alt="${escapeText(p.name)}" src="${pic(p)}" width="508" height="508">${heart(p)}</div>
       <div class="detail-info">
@@ -218,12 +241,12 @@ function showProduct(id,surprise=false,qty=1){
         <h3>${escapeText(p.name)}</h3>${priceView(p)}
         <p>${escapeText(p.desc)}</p>
         <div class="facts"><span>${categories[p.type]}</span><span>${escapeText(p.size)}</span><span>${escapeText(p.sound)}</span></div>
-        <div class="number">数量 ${quantity(id,amount)}</div>
+        <div class="number">${tr('qty')} ${quantity(id,amount)}</div>
         <div class="buy-row">
-          ${surprise&&products.length>1?`<button data-action="random" class="btn">${icon('die')}再抽一次</button>`:''}
-          <button class="btn yellow" data-action="buy">${icon('bag')}加入购物袋</button>
+          ${surprise&&products.length>1?`<button data-action="random" class="btn">${icon('die')}${tr('again')}</button>`:''}
+          <button class="btn yellow" data-action="buy">${icon('bag')}${tr('add')}</button>
         </div>
-        <small>玩具不可食用，请远离幼儿和宠物。</small>
+        <small>${tr('safety')}</small>
       </div>
     </div>`,false,prior);
 }
@@ -239,12 +262,12 @@ function compact(p){
 }
 function showLikes(){
   const items=[...liked].reverse().map(byId);
-  showPanel('likes','我的收藏',items.length?items.map(p=>`<div class="list-row">${compact(p)}${heart(p)}<button class="quick" data-action="add" data-id="${p.id}" aria-label="将${escapeText(p.name)}加入购物袋">${icon('plus')}</button></div>`).join(''):empty('还没有收藏','点一下商品上的爱心，就能把它留在这里。'),true);
+  showPanel('likes',tr('likes'),items.length?items.map(p=>`<div class="list-row">${compact(p)}${heart(p)}<button class="quick" data-action="add" data-id="${p.id}" aria-label="${tr('quick',escapeText(p.name))}">${icon('plus')}</button></div>`).join(''):empty(tr('noLikes'),tr('tapHeart')),true);
 }
 function showSearch(resume=false){
   if(!resume) query='';
-  showPanel('search','搜索岛上好物',`<div class="search-box">${icon('search')}<input type="search" autocomplete="off" id="query" aria-label="关键词" placeholder="搜商品、手感或类型"></div>
-    <div class="suggestions">${['草莓','解压球','史莱姆','安静','脆脆'].map(s=>`<button data-action="word">${s}</button>`).join('')}</div>
+  showPanel('search',tr('searchTitle'),`<div class="search-box">${icon('search')}<input type="search" autocomplete="off" id="query" aria-label="${tr('keyword')}" placeholder="${tr('placeholder')}"></div>
+    <div class="suggestions">${[tr('strawberry'),categories.ball,categories.slime,tr('quiet'),tr('crunchy')].map(s=>`<button data-action="word">${s}</button>`).join('')}</div>
     <div id="results" aria-live="polite"></div>`);
   $('#query').value=query;
   $('#query').oninput=e=>{query=e.target.value;searchResults()};
@@ -252,8 +275,8 @@ function showSearch(resume=false){
 }
 function searchResults(){
   const word=query.toLowerCase().trim().replace(/\s/g,'');
-  const hits=products.filter(p=>[p.name,p.sound,p.desc,categories[p.type],...p.feels.map(tag),p.bakery?'烘焙':'',p.fresh?'新品':'',discounted(p)?'折扣专区':''].join('').toLowerCase().replace(/\s/g,'').includes(word));
-  $('#results').innerHTML=hits.length?hits.map(compact).join(''):'<p>没有找到相关商品，换个关键词试试吧。</p>';
+  const hits=products.filter(p=>[p.name,p.sound,p.desc,categories[p.type],...p.feels.map(tag),p.bakery?tr('baked'):'',p.fresh?tr('new'):'',discounted(p)?categories.sale:''].join('').toLowerCase().replace(/\s/g,'').includes(word));
+  $('#results').innerHTML=hits.length?hits.map(compact).join(''):`<p>${tr('noResults')}</p>`;
 }
 
 function totals(items){
@@ -263,31 +286,31 @@ function totals(items){
 }
 function receipt(items){
   const {sum,freight,gift}=totals(items);
-  return `<div class="bill">${gift?'<div>神秘捏捏 × 1<b>赠品</b></div>':''}
-    <div>商品小计<b>${cost(sum)}</b></div>
-    <div>运费<b>${freight?cost(freight):'免运费'}</b></div>
-    <div class="due">合计<strong class="price">${cost(sum+freight)}</strong></div></div>`;
+  return `<div class="bill">${gift?`<div>${tr('surpriseGift')}<b>${tr('gift')}</b></div>`:''}
+    <div>${tr('subtotal')}<b>${cost(sum)}</b></div>
+    <div>${tr('shipping')}<b>${freight?cost(freight):tr('free')}</b></div>
+    <div class="due">${tr('total')}<strong class="price">${cost(sum+freight)}</strong></div></div>`;
 }
 function showBag(){
   const entries=Object.entries(cart);
-  const removed=removedFromBag?`<p class="hint bag-update">${removedFromBag} 款商品已下架，已从购物袋移除。</p>`:'';
+  const removed=removedFromBag?`<p class="hint bag-update">${tr('removed',removedFromBag)}</p>`:'';
   removedFromBag=0;
-  if(!entries.length) return showPanel('bag','购物袋',removed+empty('购物袋空空的','去挑一只喜欢的捏捏吧！'),true);
+  if(!entries.length) return showPanel('bag',tr('bag'),removed+empty(tr('emptyBag'),tr('startShopping')),true);
   const {sum,freight,gift}=totals(cart);
-  const message=gift?'已享包邮，再送一只神秘捏捏！':freight?`再选 ${cost(storeConfig.freeShipping-sum)} 就包邮啦`:`已享包邮，再选 ${cost(storeConfig.giftThreshold-sum)} 送神秘捏捏`;
+  const message=gift?tr('giftUnlocked'):freight?tr('toFree',cost(storeConfig.freeShipping-sum)):tr('toGift',cost(storeConfig.giftThreshold-sum));
   const lines=entries.map(([id,n])=>`<div class="list-row bag-item">${compact(byId(id))}
-    <div><button class="remove" data-action="remove" data-id="${id}" aria-label="移除${escapeText(byId(id).name)}">${icon('trash')}</button>${quantity(id,n)}</div></div>`).join('');
-  showPanel('bag','购物袋',`${removed}<div class="promo">${icon('truck')} ${message}</div>${lines}
-    <div class="bottom">${receipt(cart)}<button class="btn yellow wide" data-action="checkout">去结算（演示）</button>
-      <button class="text-btn" data-action="close">继续逛逛</button></div>`,true);
+    <div><button class="remove" data-action="remove" data-id="${id}" aria-label="${tr('remove',escapeText(byId(id).name))}">${icon('trash')}</button>${quantity(id,n)}</div></div>`).join('');
+  showPanel('bag',tr('bag'),`${removed}<div class="promo">${icon('truck')} ${message}</div>${lines}
+    <div class="bottom">${receipt(cart)}<button class="btn yellow wide" data-action="checkout">${tr('checkout')}</button>
+      <button class="text-btn" data-action="close">${tr('continue')}</button></div>`,true);
 }
 function summary(items){
   return Object.entries(items).map(([id,n])=>`<div class="review-row"><img src="${pic(byId(id))}" alt="" width="58" height="58">
     <span>${escapeText(byId(id).name)} × ${n}</span>${priceView(byId(id),n)}</div>`).join('')+receipt(items);
 }
 function checkout(){
-  showPanel('checkout','确认购物清单',`<p class="hint">当前为店铺演示。清单仅在本次体验中保留，不会扣款、下单或发货。</p>
-    ${summary(cart)}<button class="btn yellow wide" data-action="save">${icon('book')}保存清单并清空购物袋</button>`,true,'bag');
+  showPanel('checkout',tr('confirm'),`<p class="hint">${tr('notice')}</p>
+    ${summary(cart)}<button class="btn yellow wide" data-action="save">${icon('book')}${tr('save')}</button>`,true,'bag');
 }
 function saveList(){
   if(!Object.keys(cart).length) return showBag();
@@ -301,27 +324,27 @@ function showOrders(done=false){
     const items=liveItems(l.items);
     const count=Object.keys(items).length;
     const removed=Object.keys(l.items).length-count;
-    return `<details ${i===0?'open':''}><summary>${new Date(l.date).toLocaleString('zh-CN')}</summary>
-      ${removed?`<p class="unavailable">${removed} 款商品已下架，未计入合计。</p>`:''}
-      ${count?summary(items)+`<button data-action="restore" data-id="${i}" class="btn wide">再次加入购物袋</button>`:''}</details>`;
+    return `<details ${i===0?'open':''}><summary>${new Date(l.date).toLocaleString(document.documentElement.lang)}</summary>
+      ${removed?`<p class="unavailable">${tr('excluded',removed)}</p>`:''}
+      ${count?summary(items)+`<button data-action="restore" data-id="${i}" class="btn wide">${tr('restore')}</button>`:''}</details>`;
   }).join('');
-  showPanel('orders',done?'购物清单已保存':'我的清单',lists.length?`<p class="hint">清单仅在本次体验中保留。按当前在售价格计算，未产生真实订单。</p>${saved}`:empty('还没有购物清单','在购物袋里确认后，就可以保存清单了。'),true);
+  showPanel('orders',done?tr('saved'):tr('lists'),lists.length?`<p class="hint">${tr('savedNotice')}</p>${saved}`:empty(tr('noList'),tr('saveHint')),true);
 }
-const info={
-  about:['关于小岛','捏捏岛 Nini Island','一颗草莓，一只白猫，还有一整片可以捏的云。我们把这些小想象做成了掌心大小的玩具。','喜欢安静，可以先试试软软的糯米喵。想听点小动静，就去捏一捏桃桃珠珠球。还没想好？让小岛帮你随机挑一个。'],
-  tips:['玩具养护','让喜欢的手感多留一会儿','玩之前先洗净双手。用指腹或掌心慢慢挤压，避开尖锐物和长指甲。不要用力扯拽解压球的外皮。','史莱姆玩好后放回罐中，拧紧盖子，避开阳光和热源。不同玩具分开存放，出现破损或漏液时请停止使用。','玩具不可食用，内含小部件。请远离幼儿和宠物，玩后记得洗手。'],
-  delivery:['配送与赠品','购物袋怎么算？',`单笔商品满 ${cost(storeConfig.freeShipping)} 免运费，未满收取 ${cost(storeConfig.shipping)}。商品满 ${cost(storeConfig.giftThreshold)} 额外赠送一只神秘捏捏，每单限赠一只。金额和赠品都会在购物袋里显示。`,'本店当前为预览版本。商品、尺寸、定价和活动均为示例，保存清单不会产生真实订单、扣款或配送。']
-};
+function infoPages(){return {
+  about:[tr('about'),tr('aboutTitle'),tr('story'),tr('guide')],
+  tips:[tr('tips'),tr('careTitle'),tr('clean'),tr('storage'),tr('warning')],
+  delivery:[tr('delivery'),tr('fees'),tr('rules',cost(storeConfig.freeShipping),cost(storeConfig.shipping),cost(storeConfig.giftThreshold)),tr('preview')]
+}}
 function showInfo(key){
-  const [title,subtitle,...lines]=info[key];
+  const [title,subtitle,...lines]=infoPages()[key];
   showPanel(key,title,`<div class="article"><img src="../assets/${key==='about'?'island.svg':key==='tips'?'feel4.webp':'feel3.webp'}" alt="" width="96" height="96">
     <h3>${subtitle}</h3>${lines.map(line=>`<p>${line}</p>`).join('')}
-    ${key==='about'&&products.length?`<button class="btn yellow" data-action="random">${icon('die')}随机挑一个</button>`:''}</div>`);
+    ${key==='about'&&products.length?`<button class="btn yellow" data-action="random">${icon('die')}${tr('random')}</button>`:''}</div>`);
 }
 function showMenu(){
-  showPanel('menu','小岛导航',`<div class="menu-links">${categoryButtons([...basicCats,'new','bakery',...saleCats()])}
-    <a href="#feel" data-action="close">手感指南</a><button data-action="likes">我的收藏</button>
-    <button data-action="orders">我的清单</button><button data-action="about">关于小岛</button></div>`,true);
+  showPanel('menu',tr('menu'),`<div class="menu-links">${categoryButtons([...basicCats,'new','bakery',...saleCats()])}
+    <a href="#feel" data-action="close">${tr('textures')}</a><button data-action="likes">${tr('likes')}</button>
+    <button data-action="orders">${tr('lists')}</button><button data-action="about">${tr('about')}</button></div>`,true);
 }
 const actions={
   dismiss:()=>$('#announcement').remove(),
@@ -333,7 +356,7 @@ const actions={
   slide:el=>setSlide(Number(el.dataset.id)),
   detail:el=>showProduct(Number(el.dataset.id)),
   like:el=>toggleLike(Number(el.dataset.id)),
-  add:el=>{if(changeBag(Number(el.dataset.id),1)) notify('已加入购物袋')},
+  add:el=>{if(changeBag(Number(el.dataset.id),1)) notify(tr('added'))},
   close:()=>panel.close(), search:()=>showSearch(view==='product'&&panel.open),
   word:el=>{query=el.textContent;$('#query').value=query;searchResults();$('#query').focus()},
   likes:showLikes, bag:showBag, menu:showMenu, random:randomChoice,
@@ -343,7 +366,7 @@ const actions={
   checkout:el=>verifyCart(el,checkout),save:el=>verifyCart(el,saveList),orders:()=>showOrders(),
   restore:el=>{
     const items=Object.entries(liveItems(lists[Number(el.dataset.id)].items));
-    if(items.some(([id,n])=>(cart[id]||0)+n>99))return notify('合并后单款超过 99 件，请先调整购物袋');
+    if(items.some(([id,n])=>(cart[id]||0)+n>99))return notify(tr('overLimit'));
     for(const [id,n] of items) changeBag(id,n);
     showBag();
   },
@@ -384,14 +407,23 @@ function highlightNav(){
 }
 document.addEventListener('scroll',highlightNav,{passive:true});
 let revision=initial.revision;
-function applyCatalog(data){
-  if(data.revision===revision) return;
+function applyCatalog(data,relocalize=false){
+  if(!relocalize&&data.revision===revision) return;
+  if(relocalize){
+    translateShop();
+    Object.assign(categories,data.categories);
+    feelTypes.splice(0,feelTypes.length,...data.feelTypes);
+    renderFeels();
+    clearTimeout(timer);
+    $('#notice').textContent='';
+    $('#notice').classList.remove('visible');
+  }
   const previous=JSON.stringify(banners);
   const staleProduct=panel.open&&view==='product';
   const previousCart=Object.entries(cart).map(([id,n])=>[id,n,byId(id)?.price]);
   products.splice(0,products.length,...data.products);
   banners.splice(0,banners.length,...data.banners);
-  if(previous!==JSON.stringify(banners)) renderBanners();
+  if(relocalize||previous!==JSON.stringify(banners)) renderBanners(relocalize?activeSlide:0);
   clearUnavailable();
   renderCategories();renderGrid();updateCounts();highlightNav();
   revision=data.revision;
@@ -399,16 +431,16 @@ function applyCatalog(data){
   if(staleProduct){
     if(!byId(selected)){
       panel.close();
-      notify('这款商品已下架');
+      notify(tr('unavailable'));
     }else showProduct(selected,!!$('.buy-row [data-action="random"]'),amount);
-  }else if(view==='search') searchResults();
+  }else if(view==='search') relocalize?showSearch(true):searchResults();
   else if(view==='likes') showLikes();
   else if(view==='menu') showMenu();
   else if(view==='orders') showOrders();
-  else if(view==='about') showInfo('about');
+  else if(['about','tips','delivery'].includes(view)) showInfo(view);
   else if(['bag','checkout'].includes(view)&&previousCart.some(([id,,price])=>byId(id)?.price!==price)){
     showBag();
-    notify('商品已更新，请重新确认购物袋');
+    notify(tr('changed'));
   }else if(view==='bag') showBag();
   else if(view==='checkout') checkout();
 }
@@ -418,7 +450,7 @@ async function verifyCart(btn,proceed){
   const ok=await syncCatalog();
   btn.disabled=false;
   if(!panel.open||!btn.isConnected) return;
-  if(!ok) return notify('暂时无法核对价格，请稍后重试');
+  if(!ok) return notify(tr('retry'));
   if(!Object.keys(cart).length) return showBag();
   proceed();
 }
@@ -448,5 +480,10 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#"]'); if(!a)return;
   e.preventDefault();document.getElementById(a.hash.slice(1))?.scrollIntoView({block:'start'});
 });
-renderBanners();renderCategories();renderGrid();updateCounts();highlightNav();
-if(removedFromBag) notify(`${removedFromBag} 款商品已下架，已从购物袋移除`);
+window.onDemoLanguageChange=()=>{
+  const top=window.scrollY;
+  applyCatalog(parent.demo.live(),true);
+  window.scrollTo({top,behavior:'instant'});
+};
+translateShop();renderFeels();renderBanners();renderCategories();renderGrid();updateCounts();highlightNav();
+if(removedFromBag) notify(tr('removedToast',removedFromBag));

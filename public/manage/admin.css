@@ -16,8 +16,8 @@ svg{max-width:100%}
 [hidden]{display:none!important}
 body[aria-busy=true] main,body[aria-busy=true] #editor{opacity:.8;pointer-events:none}
 .mobile{display:none}
-#rail{width:var(--rail);position:fixed;left:0;top:0;height:100dvh;padding:32px 20px 25px;background:#fffefb;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:3}
-.identity{display:flex;align-items:center;gap:6px;margin:0 0 52px 10px}
+#rail{width:var(--rail);position:fixed;inset-inline-start:0;top:0;height:100dvh;padding:32px 20px 25px;background:#fffefb;border-inline-end:1px solid var(--line);display:flex;flex-direction:column;z-index:3}
+.identity{display:flex;align-items:center;gap:6px;margin:0 0 52px;margin-inline-start:10px}
 .identity img{rotate:-7deg}
 .identity b{display:grid;justify-items:center;gap:4px;font:700 1.62rem/1 var(--round);-webkit-text-stroke:1px;letter-spacing:.04em}
 .identity small{font-size:.7rem;letter-spacing:.106em;-webkit-text-stroke:0}
@@ -30,7 +30,7 @@ body[aria-busy=true] main,body[aria-busy=true] #editor{opacity:.8;pointer-events
 .profile{margin-top:auto;display:flex;align-items:center;gap:10px;padding:22px 4px 0 6px;border-top:1px solid var(--line);font-size:.97rem}
 .profile small,#sync{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:.86rem}
 .profile small svg{width:14px;height:14px}
-main{margin-left:var(--rail);padding:35px clamp(24px,3.7vw,76px) 60px}
+main{margin-inline-start:var(--rail);padding:35px clamp(24px,3.7vw,76px) 60px}
 main>*{max-width:1260px;margin-inline:auto}
 .main-head,.main-actions,.poster-actions,.poster-head,.poster-bar,.image-actions,.dialog-actions,.dialog-top,.colors,.calc,#tools,#paging,.batch,.batch>div,.presets{display:flex;align-items:center;gap:12px}
 .main-head,.poster-head,.poster-bar,.dialog-top,.calc{justify-content:space-between}
@@ -44,7 +44,7 @@ main>*{max-width:1260px;margin-inline:auto}
 .primary svg{stroke-width:2.5}
 #status-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
 #status-filters:has(>.metric:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
-.metric{border:1.8px solid transparent;justify-content:space-between;text-align:left;overflow:hidden;border-radius:19px;padding:16px clamp(14px,1.55vw,27px);gap:4px;min-height:108px}
+.metric{border:1.8px solid transparent;justify-content:space-between;text-align:start;overflow:hidden;border-radius:19px;padding:16px clamp(14px,1.55vw,27px);gap:4px;min-height:108px}
 .metric span{color:#624c3f;font-size:.94rem;font-weight:550}
 .metric b{display:block;color:var(--ink);margin-top:4px;font:700 2.08rem/1 Fredoka,sans-serif}
 .metric img{width:clamp(52px,5.4vw,78px);height:auto;max-width:47%;transition:transform .23s}
@@ -55,33 +55,33 @@ main>*{max-width:1260px;margin-inline:auto}
 #tools{padding:19px 23px}
 .search,.select{position:relative;display:flex;align-items:center}
 .search{width:32%;min-width:220px}
-.search svg{position:absolute;left:14px;color:#867970}
+.search svg{position:absolute;inset-inline-start:14px;color:#867970}
 input:not([type=checkbox],[type=color],[type=range]),textarea,select{appearance:none;border:1px solid #ded8ce;border-radius:11px;background:white;display:block;width:100%;padding:10px 12px;font-weight:400;font-size:.96rem;line-height:1.5;transition:box-shadow .15s,border-color .15s}
 input:not([type=checkbox],[type=color],[type=range]),select{height:42px}
 input:not([type=checkbox]):focus,textarea:focus,select:focus{outline:none;border-color:#987733;box-shadow:0 0 0 3px #ffde5344}
-#keyword{padding-left:42px}
-select{padding-right:39px;cursor:pointer}
-.select svg{position:absolute;right:11px;pointer-events:none;width:17px}
+#keyword{padding-inline-start:42px}
+select{padding-inline-end:39px;cursor:pointer}
+.select svg{position:absolute;inset-inline-end:11px;pointer-events:none;width:17px}
 #category{width:133px}
-#bulk{margin-left:auto}
+#bulk{margin-inline-start:auto}
 #bulk[aria-pressed=true]{background:var(--ink);color:white}
 .batch{padding:13px 23px;background:#fff6d5;font-size:.925rem;flex-wrap:wrap}
-.batch>div{margin-left:auto;gap:8px}
+.batch>div{margin-inline-start:auto;gap:8px}
 .batch button:not(.link){padding:5px 12px;height:35px;font-size:.89rem}
 .link{font-size:.93rem;gap:5px}
 .link:hover{color:#9a5320;text-decoration:underline;text-underline-offset:4px}
 .link svg{width:16px}
-table{width:100%;border-collapse:collapse;font-size:.955rem;text-align:left}
+table{width:100%;border-collapse:collapse;font-size:.955rem;text-align:start}
 th{font-size:.875rem;font-weight:550;background:#faf9f5;color:#76665b;padding:12px 9px}
 td{padding:13px 9px;white-space:nowrap}
 td,th{border-block:1px solid #efece5}
-td:last-child,th:last-child{padding-right:22px}
+td:last-child,th:last-child{padding-inline-end:22px}
 tbody tr:hover{background:#fffdf4}
 tr.chosen{background:#fff9e3}
-.tick{width:5.3%;padding-left:23px}
+.tick{width:5.3%;padding-inline-start:23px}
 input[type=checkbox]{width:17px;height:17px;accent-color:var(--ink);vertical-align:middle;cursor:pointer;margin:0}
 .product-cell{width:32%}
-.product-info{text-align:left;gap:14px;justify-content:flex-start;white-space:normal}
+.product-info{text-align:start;gap:14px;justify-content:flex-start;white-space:normal}
 .product-info b{font-size:1rem;display:block;word-break:break-word;overflow-wrap:anywhere}
 .product-info small{display:block;color:var(--muted);font-size:.86rem;font-weight:400;margin-top:2px}
 .product-info img,.image-area img,#discount-preview img{object-fit:cover;border-radius:12px}
@@ -98,27 +98,27 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--ink);vertical-ali
 .toggle[aria-checked=true] i{background:#42b484}
 .toggle[aria-checked=true] i:before{transform:translateX(15px)}
 #paging{padding:17px 24px;justify-content:flex-end;font-size:.875rem;color:var(--muted)}
-#paging span{margin-right:auto}
+#paging span{margin-inline-end:auto}
 .empty{padding:42px;text-align:center}.empty img{margin:auto}.empty h3{margin:15px 0}
 #posters{display:grid;gap:20px}
 .poster-head{font-size:.94rem;color:var(--muted)}
 .poster-head h2{font-size:1.13rem;color:var(--ink)}
 .poster{display:grid;grid-template-columns:1.65fr 1fr;padding:20px;gap:28px;align-items:center}
-.mini{position:relative;width:100%;aspect-ratio:3;overflow:hidden;container-type:inline-size;border-radius:14px;color:#38231e;text-align:left}
+.mini{position:relative;width:100%;aspect-ratio:3;overflow:hidden;container-type:inline-size;border-radius:14px;color:#38231e;text-align:start}
 .mini img{width:100%;height:auto;aspect-ratio:3;object-fit:cover}
 .mini-copy{position:absolute;top:50%;left:9%;transform:translateY(-50%);font:700 5.4cqw/1.1 var(--round)}
 .mini-copy b{display:block;color:#fff;transform:rotate(-3deg);-webkit-text-stroke:.66cqw var(--ink);paint-order:stroke fill;white-space:pre}
 .mini-copy b+b{color:var(--accent)}
 .mini-copy small{display:block;margin:2cqw 0 1.8cqw;font-size:1.55cqw}
 .mini-copy span{background:var(--yellow);border:.2cqw solid;border-radius:30px;padding:.8cqw 2cqw;font-size:1.65cqw;display:block;width:max-content}
-.poster-text{display:grid;gap:6px;margin-right:6px}
+.poster-text{display:grid;gap:6px;margin-inline-end:6px}
 .poster-bar{font-size:.89rem;color:var(--muted);margin-bottom:6px}
 .poster-text p{font-size:.93rem;color:var(--muted)}
 .poster-actions{margin-top:10px;gap:8px}
-.poster-actions .soft{margin-right:auto}
+.poster-actions .soft{margin-inline-end:auto}
 .square{width:37px;height:37px;padding:0}
 #editor{background:white;max-width:95%;width:520px;max-height:94dvh;border:0;padding:0;box-shadow:0 15px 80px #442c1c33;border-radius:24px;color:var(--ink);overflow:hidden}
-#editor.product,#editor.banner{width:min(664px,100%);margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-radius:22px 0 0 22px}
+#editor.product,#editor.banner{width:min(664px,100%);margin:0;margin-inline-start:auto;height:100dvh;max-height:100dvh;border-radius:0;border-start-start-radius:22px;border-end-start-radius:22px}
 #editor::backdrop{background:#2f261f59;backdrop-filter:blur(2px)}
 #details{display:flex;flex-direction:column;max-height:94dvh}
 .product #details,.banner #details{height:100%;max-height:100dvh}
@@ -151,7 +151,7 @@ fieldset{border:0;min-width:0}legend{margin-bottom:9px}
 .colors{flex-wrap:wrap;gap:14px}
 #details .colors label{display:flex;align-items:center;gap:9px}
 .colors input[type=color]{background:none;padding:0;border:none;width:36px;height:34px;cursor:pointer}
-.colors label:last-child{margin-left:auto}
+.colors label:last-child{margin-inline-start:auto}
 .presets{gap:7px;flex-wrap:wrap}
 .presets button{height:34px;padding:0 11px;font-size:.88rem}
 #discount-preview>div{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding:12px 0;font-size:.94rem}
@@ -168,7 +168,7 @@ fieldset{border:0;min-width:0}legend{margin-bottom:9px}
 @media(max-width:1170px){
   :root{--rail:190px}
   #rail{padding-inline:14px}
-  .identity{margin-left:7px}
+  .identity{margin-inline-start:7px}
   main{padding-inline:24px}
   .metric{padding:14px 12px;min-height:96px}
   #status-filters{gap:12px}
@@ -178,14 +178,14 @@ fieldset{border:0;min-width:0}legend{margin-bottom:9px}
   .product-info b{font-size:.94rem}
   .product-info small{font-size:.8rem}
   td,th{padding:12px 6px}
-  .tick{padding-left:15px}
-  td:last-child,th:last-child{padding-right:14px}
+  .tick{padding-inline-start:15px}
+  td:last-child,th:last-child{padding-inline-end:14px}
   .poster{gap:20px;grid-template-columns:1.45fr 1fr}
   .poster-text{margin:0}
   .poster-actions .soft{padding-inline:11px}
 }
 @media(max-width:970px){
-  #rail{position:static;height:auto;width:100%;padding:15px 4% 0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:15px;border-right:none;border-bottom:1px solid var(--line)}
+  #rail{position:static;height:auto;width:100%;padding:15px 4% 0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:15px;border-inline-end:none;border-bottom:1px solid var(--line)}
   .identity{margin:0}
   .identity img{width:47px;height:41px}
   .identity b{font-size:1.35rem}
@@ -196,10 +196,10 @@ fieldset{border:0;min-width:0}legend{margin-bottom:9px}
   #sections a{border:0;border-radius:0;padding:10px;gap:7px;font-size:1rem}
   #sections a[aria-current=page]{background:none;box-shadow:inset 0 -4px var(--yellow)}
   #sections svg{width:19px;height:19px}
-  main{margin-left:0;padding:26px 3vw 45px}
+  main{margin-inline-start:0;padding:26px 3vw 45px}
   .main-head{margin-bottom:20px}
   .main-head h1{font-size:1.57rem}
-  .batch>div{margin-left:0}
+  .batch>div{margin-inline-start:0}
   .poster{grid-template-columns:1.4fr 1fr;padding:16px;gap:16px}
   .poster-actions{margin-top:6px}
 }
@@ -226,8 +226,8 @@ fieldset{border:0;min-width:0}legend{margin-bottom:9px}
   thead tr{display:flex;background:#faf9f5}
   th{padding:8px 4px;border:0}
   th:not(:first-child,:nth-child(2)){display:none}
-  th.tick{width:auto;padding-right:10px}
-  th:nth-child(2):after{content:" · 选择本页"}
+  th.tick{width:auto;padding-inline-end:10px}
+  th:nth-child(2):after{content:var(--select-page," · 选择本页")}
   tbody tr{display:grid;grid-template-columns:20px 57px minmax(0,1fr) auto;grid-template-rows:auto auto auto;column-gap:9px;row-gap:9px;border-top:1px solid var(--line);align-items:center;padding:15px 14px}
   td,td.tick,td:last-child{padding:0;border:0;width:auto;line-height:1.25;font-size:.91rem}
   td.tick{grid-area:1/1/3/2}
@@ -241,7 +241,7 @@ fieldset{border:0;min-width:0}legend{margin-bottom:9px}
   tr:has(.actual.red) .retail{display:block;grid-area:2/4;justify-self:end;text-decoration:line-through;color:var(--muted);font-size:.84rem}
   .actual{grid-area:1/4;font-size:1rem;justify-self:end}
   .actual:not(.red){grid-area:1/4/3/5}
-  .switch-cell{grid-area:3/3;justify-self:end;margin-right:6px}
+  .switch-cell{grid-area:3/3;justify-self:end;margin-inline-end:6px}
   .discount-cell{grid-area:3/2/4/4;justify-self:start}
   .edit-cell{grid-area:3/4;justify-self:end}
   .toggle{gap:5px;font-size:.84rem}
@@ -273,7 +273,74 @@ fieldset{border:0;min-width:0}legend{margin-bottom:9px}
   #sync{font-size:.76rem}
   #sections a{font-size:.86rem}
   .image-actions .soft{padding:0 6px}.image-actions .soft svg{display:none}
-  .toggle span{display:none}.switch-cell{margin-right:0}
+  .toggle span{display:none}.switch-cell{margin-inline-end:0}
   .metric{padding-inline:11px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Localized storefront management. Keep banner text on the clear side of the photo. */
+:root:lang(en){--select-page:" · Select page"}
+:root:lang(ar){--select-page:" · تحديد الصفحة";--round:system-ui,"Geeza Pro",Tahoma,sans-serif}
+:root:not(:lang(zh)) .identity b{font-size:1.24rem;letter-spacing:0;-webkit-text-stroke:0;white-space:nowrap}
+:root:not(:lang(zh)) .identity small{font-size:.68rem}
+:root:not(:lang(zh)) .identity{margin-inline-start:0}
+:root:not(:lang(zh)) #category{width:168px}
+:root:not(:lang(zh)) .mini-copy{left:6%;width:35%;font-size:4.1cqw;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+:root:not(:lang(zh)) .mini-copy b{overflow:hidden;text-overflow:ellipsis;line-height:1.35;-webkit-text-stroke:.48cqw}
+:root:not(:lang(zh)) .mini-copy small{margin:1.1cqw 0;line-height:1.32}
+:root:not(:lang(zh)) .mini-copy span{max-width:100%;overflow-wrap:anywhere}
+:root:not(:lang(zh)) .metric span{white-space:normal;line-height:1.28;overflow-wrap:anywhere}
+:root:not(:lang(zh)) .metric img{max-width:36%}
+:root:lang(ar) .identity b{font-size:1.35rem;line-height:1.2;font-weight:800}
+:root:lang(ar) .identity small{font-family:Fredoka,system-ui,sans-serif}
+:root:lang(ar) .rail-label,:root:lang(ar) #sections a,:root:lang(ar) h1{letter-spacing:normal}
+:root:lang(ar) .mini-copy{font-size:4.35cqw}
+:root:lang(ar) .mini-copy b{line-height:1.44}
+[dir=rtl] .toggle[aria-checked=true] i:before{transform:translateX(-15px)}
+[dir=rtl] #paging svg{transform:scaleX(-1)}
+[dir=rtl] input[type=number]{direction:ltr;text-align:right}
+#rail{overflow-y:auto}
+#details label{overflow-wrap:anywhere}
+.poster-text h3,.poster-text p,.selection span{overflow-wrap:anywhere;min-width:0}
+@media(max-width:1170px){
+  :root:not(:lang(zh)) .identity b{font-size:1.13rem}
+  :root:not(:lang(zh)) .identity img{width:47px;height:auto}
+  :root:not(:lang(zh)) #sections a{gap:8px;padding-inline:11px}
+  :root:not(:lang(zh)) .metric span{font-size:.89rem}
+}
+@media(max-width:970px){
+  #rail{overflow:visible}
+  :root:not(:lang(zh)) #sections a{gap:6px;padding-inline:6px}
+}
+@media(max-width:760px){
+  :root:not(:lang(zh)) #sections a{gap:4px;padding-inline:2px}
+  :root:not(:lang(zh)) #category{width:155px}
+  :root:not(:lang(zh)) #tools .select{min-width:0;flex:1}
+  :root:not(:lang(zh)) #tools #category{width:100%;padding-inline:9px 27px;font-size:.9rem}
+  :root:not(:lang(zh)) #bulk{padding-inline:10px}
+  :root:not(:lang(zh)) #status-filters:has(>.metric:nth-child(3):last-child) .metric{padding-inline:6px;justify-content:center;text-align:center}
+  :root:not(:lang(zh)) .metric span{font-size:.86rem}
+  :root:not(:lang(zh)) .rate{padding:7px 8px}
+  :root:not(:lang(zh)) .image-controls{min-width:0}
+  :root:not(:lang(zh)) .image-actions{row-gap:5px}
+  :root:not(:lang(zh)) .image-actions .soft{padding-inline:7px}
+  :root:not(:lang(zh)) .image-actions .link{white-space:normal}
+  :root:not(:lang(zh)) .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :root:not(:lang(zh)) #details .fields label{grid-template-rows:1fr auto}
+  :root:not(:lang(zh)) #sync{line-height:1.4}
+  :root:not(:lang(zh)) .poster-head{flex-wrap:wrap;gap:5px}
+}
+@media(max-width:430px){
+  :root:not(:lang(zh)) #sections a{font-size:.89rem}
+  :root:not(:lang(zh)) .product .image-actions svg{display:none}
+  :root:not(:lang(zh)) #tools .select{flex-basis:136px}
+  :root:not(:lang(zh)) #bulk{padding-inline:9px}
+}
+@media(max-width:375px){
+  :root:not(:lang(zh)) #sections a svg,:root:not(:lang(zh)) #bulk svg{display:none}
+  :root:not(:lang(zh)) .identity img{width:36px}
+  :root:not(:lang(zh)) .identity b{font-size:1.02rem}
+  :root:not(:lang(zh)) .main-head h1{font-size:1.24rem}
+  :root:not(:lang(zh)) .mobile.visit{padding-inline:8px}
+  :root:not(:lang(zh)) .metric span{font-size:.8rem}
+}

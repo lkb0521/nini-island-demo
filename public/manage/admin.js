@@ -1,6 +1,41 @@
 'use strict';
 if(parent === window) location.replace('../');
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const t=(zh,en,ar)=>parent.demo.t(zh,en,ar);
+const isZh=()=>parent.demo.lang==='zh';
+const language=()=>t('zh-CN','en','ar');
+function translateShell(){
+  document.documentElement.lang=language();
+  document.documentElement.dir=parent.demo.lang==='ar'?'rtl':'ltr';
+  const titleMap={
+    products:t('商品管理','Products','المنتجات'),
+    discounts:t('折扣管理','Discounts','الخصومات'),
+    banners:t('首页宣传图','Banners','اللافتات')
+  };
+  function label(el,text) {
+    el.replaceChildren(...el.querySelectorAll('svg'),text);
+  }
+  $('.identity b').firstChild.textContent=t('捏捏岛','Nini Island','جزيرة نيني');
+  $('.identity small').textContent=t('NINI ISLAND','SHOP ADMIN','NINI ISLAND');
+  $('.rail-label').textContent=t('店铺管理','Store management','إدارة المتجر');
+  $('#sections').setAttribute('aria-label',t('管理菜单','Store menu','قائمة الإدارة'));
+  for(const [key,text] of Object.entries(titleMap))label($('#sections a[href="#'+key+'"]'),text);
+  $('.profile b').textContent=t('店主体验','Store owner','صاحب المتجر');
+  label($('.profile small'),t('演示模式','Demo mode','وضع التجربة'));
+  $$('.visit').forEach(el=>label(el,t('查看店铺','View store','عرض المتجر')));
+  label($('#add'),t('新增商品','Add product','إضافة منتج'));
+  $('#keyword').placeholder=t('搜索商品名称','Find a product','البحث عن منتج');
+  $('#keyword').setAttribute('aria-label',$('#keyword').placeholder);
+  $('#category').setAttribute('aria-label',t('筛选分类','Filter by category','تصفية حسب الفئة'));
+  for(const option of $('#category').options){
+    option.textContent=option.value==='all'?t('全部分类','All categories','كل الفئات'):state.categories[option.value];
+  }
+  return titleMap;
+}
+// The stored rate remains 8.5 for 85% of the original price in all locales.
+const percentOff=rate=>100-Math.round(rate*10);
+const inputRate=rate=>isZh()?rate:percentOff(rate);
+const discountLabel=rate=>t(rate+' 折',percentOff(rate)+'% off','خصم '+percentOff(rate)+'٪');
 const lines={
  box:'M3 7 12 2l9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M8 4.5l9 5',
  sale:'M3 4Q3 3 4 3h8l9 9q1 1 0 2l-7 7q-1 1-2 0L3 12ZM8 8h.1M11 14l6-2M12 10h.1M16 16h.1',
@@ -19,15 +54,22 @@ const lines={
 function icon(n){return `<svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="${lines[n]}"/></svg>`}
 $$('i[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
 const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>'¥'+n.toFixed(2).replace(/\.00$/,'');
+const money=parent.demo.money;
 const finalPrice=(price,discount)=>Math.round(Math.round(price*100)*Math.round(discount*10)/100)/100;
 const discounted=p=>p.discount<10;
-const popup=$('#editor'),titleMap={products:'商品管理',discounts:'折扣管理',banners:'首页宣传图'};
+const popup=$('#editor');
 let state,tab,filter='all',page=1,busy=false,batching=false,dialogState=null,timer;
 const chosen=new Set(),pageSize=12;
 const product=id=>state.products.find(p=>p.id===id);
 const banner=id=>state.banners.find(b=>b.id===id);
 const validDiscount=n=>n>=1&&n<=10&&Number.isInteger(n*10);
+function discountError(price,discount){
+  if(discount===10)return '';
+  const sale=finalPrice(price,discount);
+  if(sale<0.01)return t('折后价不得低于 0.01 美元。','Discounted price must be at least $0.01.','يجب ألا يقل السعر بعد الخصم عن 0.01 دولار.');
+  if(sale>=price)return t('折后价须低于原价，请增大折扣或恢复原价。','The discount must lower the price. Increase the discount or restore the original price.','يجب أن يكون السعر بعد الخصم أقل من السعر الأصلي. زِد الخصم أو استعد السعر الأصلي.');
+  return '';
+}
 function toast(message){
   clearTimeout(timer);
   $('#toast').textContent=message;
@@ -44,7 +86,7 @@ async function save(next,message,uploadTo){
   if(busy)return;
   busy=true;
   const submit=$('#apply');
-  if(submit){submit.disabled=true;submit.textContent='保存中…';$('#form-error').hidden=true}
+  if(submit){submit.disabled=true;submit.textContent=t("保存中…","Saving…","جارٍ الحفظ…");$('#form-error').hidden=true}
   $('#alert').hidden=true;
   document.body.setAttribute('aria-busy','true');
   try{
@@ -59,19 +101,21 @@ async function save(next,message,uploadTo){
     render();toast(message);
   }catch(err){
     fail(err.message);
-    if(submit){submit.disabled=false;submit.textContent='重新保存'}
+    if(submit){submit.disabled=false;submit.textContent=t("重新保存","Try again","حاول مجددًا")}
   }finally{
     busy=false;
     document.body.removeAttribute('aria-busy');
   }
 }
-function navigate(){
+function navigate(keepFilters=false){
   if(!state)return;
   if(popup.open&&!busy)closeEditor();
+  const titleMap=translateShell();
   tab=Object.hasOwn(titleMap,section)?section:'products';
   $('#title').textContent=titleMap[tab];
-  document.title=titleMap[tab]+' · 捏捏岛店主后台';
+  document.title=titleMap[tab]+t(" · 捏捏岛店主后台"," · Nini Island Admin"," · إدارة جزيرة نيني");
   $$('#sections a').forEach(a=>a.hash==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(keepFilters)return render();
   resetFilters();
   window.scrollTo(0,0);
 }
@@ -80,7 +124,7 @@ function resetFilters(){
 }
 function render(){
   const isBanner=tab==='banners';
-  $('#sync').innerHTML=icon('sync')+(state.updatedAt?'本页保存于 '+new Date(state.updatedAt).toLocaleTimeString('zh-CN',{hour12:false}):'本页体验，刷新后重置');
+  $('#sync').innerHTML=icon('sync')+(state.updatedAt?t("本页保存于 ","Saved at ","حُفظت التغييرات في ")+new Date(state.updatedAt).toLocaleTimeString(language(),{hour12:false}):t("本页体验，刷新后重置","Refresh to reset","حدّث الصفحة لإعادة الضبط"));
   $('#goods').hidden=isBanner;
   $('#posters').hidden=!isBanner;
   $('#add').hidden=tab!=='products';
@@ -88,8 +132,8 @@ function render(){
 }
 function groups(){
   return tab==='discounts'
-    ?[['all','全部商品',()=>true,3],['sale','已设折扣',discounted,2],['normal','未设折扣',p=>!discounted(p),1]]
-    :[['all','全部商品',()=>true,3],['active','已上架',p=>p.active,6],['inactive','已下架',p=>!p.active,1],['sale','折扣中',p=>p.active&&discounted(p),2]];
+    ?[['all',t("全部商品","All products","كل المنتجات"),()=>true,3],['sale',t("已设折扣","Discounted","بتخفيض"),discounted,2],['normal',t("未设折扣","Full price","بالسعر الكامل"),p=>!discounted(p),1]]
+    :[['all',t("全部商品","All products","كل المنتجات"),()=>true,3],['active',t("已上架","Listed","معروض"),p=>p.active,6],['inactive',t("已下架","Hidden","مخفي"),p=>!p.active,1],['sale',t("折扣中","On sale","عروض"),p=>p.active&&discounted(p),2]];
 }
 function result(){
   const search=$('#keyword').value.trim().toLowerCase(),type=$('#category').value;
@@ -97,21 +141,21 @@ function result(){
   if(tab==='discounts')list.sort((a,b)=>a.discount-b.discount);
   return list;
 }
-function toggleButton(id,on,action,label,yes='已上架',no='已下架'){
+function toggleButton(id,on,action,label,yes=t("已上架","Listed","معروض"),no=t("已下架","Hidden","مخفي")){
   return `<button type="button" data-act="${action}" data-id="${id}" class="toggle" role="switch" aria-label="${escapeHtml(label)}" aria-checked="${on}"><i></i><span>${on?yes:no}</span></button>`;
 }
 function row(p){
   const name=escapeHtml(p.name),price=money(finalPrice(p.price,p.discount));
   return `<tr class="${p.active?'':'inactive'} ${chosen.has(p.id)?'chosen':''}">
-    <td class="tick"><input aria-label="选择${name}" type="checkbox" value="${p.id}" ${chosen.has(p.id)?'checked':''}></td>
+    <td class="tick"><input aria-label="${t("选择","Select ","تحديد ")+name}" type="checkbox" value="${p.id}" ${chosen.has(p.id)?'checked':''}></td>
     <td class="product-cell"><button class="product-info" data-act="edit" data-id="${p.id}">
       <img src="${p.image}" width="56" height="56" alt=""><span><b>${name}</b><small>${state.categories[p.type]} · ${state.feelTypes[p.feels[0]-1][0]}</small></span></button>
     </td>
     <td class="retail">${money(p.price)}</td>
-    <td class="discount-cell"><button class="rate ${discounted(p)?'pink':''}" data-act="discount" data-id="${p.id}" aria-label="设置${name}折扣">${discounted(p)?p.discount+' 折':'设置折扣'}</button></td>
+    <td class="discount-cell"><button class="rate ${discounted(p)?'pink':''}" data-act="discount" data-id="${p.id}" aria-label="${t("设置"+name+"折扣","Set discount for "+name,"ضبط خصم "+name)}">${discounted(p)?discountLabel(p.discount):t('设置折扣','Discount','إضافة خصم')}</button></td>
     <td class="actual ${discounted(p)?'red':''}">${price}</td>
-    <td class="switch-cell">${toggleButton(p.id,p.active,'switch',name+(p.active?'下架':'上架'))}</td>
-    <td class="edit-cell"><button class="link" data-act="edit" data-id="${p.id}" aria-label="编辑${name}">${icon('pen')}编辑</button></td>
+    <td class="switch-cell">${toggleButton(p.id,p.active,'switch',t(p.name+(p.active?'下架':'上架'),(p.active?'Hide ':'List ')+p.name,(p.active?'إخفاء ':'عرض ')+p.name))}</td>
+    <td class="edit-cell"><button class="link" data-act="edit" data-id="${p.id}" aria-label="${t("编辑","Edit ","تعديل ")+name}">${icon('pen')}${t('编辑','Edit','تعديل')}</button></td>
   </tr>`;
 }
 function renderProducts(){
@@ -124,11 +168,11 @@ function renderProducts(){
   page=Math.min(page,pages);
   const visible=list.slice((page-1)*pageSize,page*pageSize);
   $('#table').innerHTML=list.length?`<table>
-    <thead><tr><th class="tick"><input type="checkbox" id="select-page" aria-label="选择本页全部商品"></th>
-    <th>商品信息</th><th>原价</th><th>折扣</th><th>实际售价</th><th>上架状态</th><th>操作</th></tr></thead>
+    <thead><tr><th class="tick"><input type="checkbox" id="select-page" aria-label="${t("选择本页全部商品","Select all products on this page","تحديد كل منتجات الصفحة")}"></th>
+    <th>${t("商品信息","Product","المنتج")}</th><th>${t("原价","Price","السعر")}</th><th>${t("折扣","Discount","الخصم")}</th><th>${t("实际售价","Final price","بعد الخصم")}</th><th>${t("上架状态","Status","الحالة")}</th><th>${t("操作","Action","الإجراء")}</th></tr></thead>
     <tbody>${visible.map(row).join('')}</tbody>
-    </table>`:`<div class="empty"><img src="../assets/feel1.webp" width="90" height="90" alt=""><h3>这里还没有商品</h3><button class="soft" data-act="reset">查看全部商品</button></div>`;
-  $('#paging').innerHTML=`<span>共 ${list.length} 件商品</span>${pages>1?`<button class="square" data-act="prev" aria-label="上一页" ${page===1?'disabled':''}>${icon('prev')}</button>${page} / ${pages}<button class="square" data-act="next" aria-label="下一页" ${page===pages?'disabled':''}>${icon('next')}</button>`:''}`;
+    </table>`:`<div class="empty"><img src="../assets/feel1.webp" width="90" height="90" alt=""><h3>${t("这里还没有商品","No products found","لم يتم العثور على منتجات")}</h3><button class="soft" data-act="reset">${t("查看全部商品","View all products","عرض كل المنتجات")}</button></div>`;
+  $('#paging').innerHTML=`<span>${t('共 '+list.length+' 件商品',list.length+(list.length===1?' product':' products'),'عدد المنتجات '+list.length)}</span>${pages>1?`<button class="square" data-act="prev" aria-label="${t("上一页","Previous page","الصفحة السابقة")}" ${page===1?'disabled':''}>${icon('prev')}</button>${page} / ${pages}<button class="square" data-act="next" aria-label="${t("下一页","Next page","الصفحة التالية")}" ${page===pages?'disabled':''}>${icon('next')}</button>`:''}`;
   syncBatch();
 }
 function syncBatch(){
@@ -138,38 +182,38 @@ function syncBatch(){
     $('#select-page').checked=checked===$$('#table tbody input').length;
     $('#select-page').indeterminate=checked>0&&!$('#select-page').checked;
   }
-  $('#bulk').innerHTML=icon('multi')+(batching?'退出批量':'批量操作');
+  $('#bulk').innerHTML=icon('multi')+(batching?t("退出批量","Exit bulk edit","إنهاء التحديد"):t("批量操作","Bulk edit","تعديل جماعي"));
   $('#bulk').setAttribute('aria-pressed',batching);
   $('#batch').hidden=!batching;
   const block=n?'':'disabled';
-  $('#batch').innerHTML=`<strong>已选 ${n} 件</strong><button class="link" data-act="select-all">全选筛选结果</button>
-    <div><button data-act="many-up" ${block}>上架</button><button data-act="many-down" ${block}>下架</button><button data-act="many-discount" ${block}>设置折扣</button><button data-act="normal" ${block}>取消折扣</button></div>`;
+  $('#batch').innerHTML=`<strong>${t('已选 '+n+' 件',n+' selected','عدد العناصر المحددة '+n)}</strong><button class="link" data-act="select-all">${t("全选筛选结果","Select all matches","تحديد كل النتائج")}</button>
+    <div><button data-act="many-up" ${block}>${t("上架","List","عرض")}</button><button data-act="many-down" ${block}>${t("下架","Hide","إخفاء")}</button><button data-act="many-discount" ${block}>${t("设置折扣","Discount","خصم")}</button><button data-act="normal" ${block}>${t("取消折扣","Remove discount","إلغاء الخصم")}</button></div>`;
 }
 function miniature(b){
   return `<div class="mini" style="--accent:${b.accent}"><img src="${b.image}" width="900" height="300" alt="${escapeHtml(b.alt)}"><div class="mini-copy"><b>${escapeHtml(b.first)}</b><b>${escapeHtml(b.second)}</b><small>${escapeHtml(b.subtitle)}</small><span>${escapeHtml(b.button)}</span></div></div>`;
 }
 function renderBanners(){
-  $('#posters').innerHTML=`<div class="poster-head"><h2>首页轮播</h2><span>已启用 ${state.banners.filter(b=>b.active).length} / 3</span></div>`+
+  $('#posters').innerHTML=`<div class="poster-head"><h2>${t("首页轮播","Homepage carousel","شرائح الصفحة الرئيسية")}</h2><span>${t('已启用','Active','نشطة')} <bdi>${state.banners.filter(b=>b.active).length} / ${state.banners.length}</bdi></span></div>`+
   state.banners.map((b,i)=>`<article class="poster">
-    <button class="visual" data-act="banner" data-id="${b.id}" aria-label="编辑第 ${i+1} 张宣传图">${miniature(b)}</button>
-    <div class="poster-text"><div class="poster-bar"><span>宣传图 ${i+1}</span>
-      ${toggleButton(b.id,b.active,'banner-toggle',`第 ${i+1} 张宣传图${b.active?'停用':'启用'}`,'已启用','已停用')}</div>
-      <h3>${escapeHtml(b.first+b.second)}</h3><p>点击按钮进入「${state.categories[b.category]}」</p>
+    <button class="visual" data-act="banner" data-id="${b.id}" aria-label="${t('编辑第 '+(i+1)+' 张宣传图','Edit banner '+(i+1),'تعديل اللافتة '+(i+1))}">${miniature(b)}</button>
+    <div class="poster-text"><div class="poster-bar"><span>${t('宣传图','Banner','لافتة')} ${i+1}</span>
+      ${toggleButton(b.id,b.active,'banner-toggle',t(`第 ${i+1} 张宣传图${b.active?'停用':'启用'}`,(b.active?'Disable':'Enable')+' banner '+(i+1),(b.active?'تعطيل':'تفعيل')+' اللافتة '+(i+1)),t("已启用","Active","مفعّلة"),t("已停用","Hidden","معطّلة"))}</div>
+      <h3>${escapeHtml(b.first+(isZh()?'':' ')+b.second)}</h3><p>${t('点击按钮进入「'+state.categories[b.category]+'」','Links to '+state.categories[b.category],'يرتبط بفئة '+state.categories[b.category])}</p>
       <div class="poster-actions">
-        <button class="soft" data-act="banner" data-id="${b.id}">${icon('pen')}编辑宣传图</button>
-        <button class="square" data-act="move" data-id="${i}" data-dir="-1" aria-label="上移第 ${i+1} 张宣传图" ${!i?'disabled':''}>${icon('up')}</button>
-        <button class="square" data-act="move" data-id="${i}" data-dir="1" aria-label="下移第 ${i+1} 张宣传图" ${i===state.banners.length-1?'disabled':''}>${icon('chev')}</button>
+        <button class="soft" data-act="banner" data-id="${b.id}">${icon('pen')}${t("编辑宣传图","Edit banner","تعديل اللافتة")}</button>
+        <button class="square" data-act="move" data-id="${i}" data-dir="-1" aria-label="${t('上移第 '+(i+1)+' 张宣传图','Move banner '+(i+1)+' up','نقل اللافتة '+(i+1)+' لأعلى')}" ${!i?'disabled':''}>${icon('up')}</button>
+        <button class="square" data-act="move" data-id="${i}" data-dir="1" aria-label="${t('下移第 '+(i+1)+' 张宣传图','Move banner '+(i+1)+' down','نقل اللافتة '+(i+1)+' لأسفل')}" ${i===state.banners.length-1?'disabled':''}>${icon('chev')}</button>
       </div>
     </div></article>`).join('');
 }
-function openEditor(title,content,options,submitLabel='保存修改'){
+function openEditor(title,content,options,submitLabel=t("保存修改","Save changes","حفظ التعديلات")){
   dialogState=options;
   popup.className=options.kind||'compact';
   popup.innerHTML=`<form id="details">
-    <div class="dialog-top"><h2 id="editor-title">${title}</h2><button type="button" aria-label="关闭" data-act="close" class="square">${icon('close')}</button></div>
+    <div class="dialog-top"><h2 id="editor-title">${title}</h2><button type="button" aria-label="${t('关闭','Close','إغلاق')}" data-act="close" class="square">${icon('close')}</button></div>
     <div class="dialog-body">${content}</div>
     <div id="form-error" role="alert" hidden></div>
-    <div class="dialog-actions"><button class="soft" type="button" data-act="close">取消</button><button class="primary" id="apply">${submitLabel}</button></div>
+    <div class="dialog-actions"><button class="soft" type="button" data-act="close">${t('取消','Cancel','إلغاء')}</button><button class="primary" id="apply">${submitLabel}</button></div>
   </form>`;
   popup.showModal();
   $('#details').addEventListener('submit',submitEditor);
@@ -190,75 +234,83 @@ function checkbox(key,checked,label){
 }
 function imagePanel(item,kind,hasDefault){
   const isBanner=kind==='banner';
-  const pic=item.image?`<img src="${item.image}" width="125" height="125" alt="商品主图">`:icon('photo');
+  const pic=item.image?`<img src="${item.image}" width="125" height="125" alt="${t("商品主图","Product image","صورة المنتج")}">`:icon('photo');
   return `<div class="image-area">
     <div id="preview">${isBanner?miniature(item):pic}</div>
     <div class="image-controls">
       <div class="image-actions">
-        <button class="soft" type="button" data-act="upload">${icon('upload')}${item.image?'更换图片':'上传图片'}</button>
-        <button class="soft" type="button" data-act="crop" ${!item.image?'disabled':''}>${icon('crop')}裁剪</button>
-        ${hasDefault?'<button class="link" type="button" data-act="default-image">恢复默认图</button>':''}
+        <button class="soft" type="button" data-act="upload">${icon('upload')}${item.image?t("更换图片","Replace","تغيير الصورة"):t("上传图片","Upload","رفع صورة")}</button>
+        <button class="soft" type="button" data-act="crop" ${!item.image?'disabled':''}>${icon('crop')}${t('裁剪','Crop','اقتصاص')}</button>
+        ${hasDefault?`<button class="link" type="button" data-act="default-image">${t("恢复默认图","Reset image","استعادة الصورة")}</button>`:''}
       </div>
-      <small>${isBanner?'3:1 横幅，左侧预留标题区域':'1:1 方图'} · JPG、PNG 或 WebP，最大 15 MB</small>
+      <small>${isBanner?t("3:1 横幅，左侧预留标题区域","3:1 banner, keep the left side clear for text","لافتة 3:1، اترك الجهة اليسرى للنص"):t("1:1 方图","1:1 square","صورة مربعة 1:1")} · ${t("JPG、PNG 或 WebP，最大 15 MB","JPG, PNG or WebP up to 15 MB","JPG أو PNG أو WebP حتى 15 ميغابايت")}</small>
       <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
     </div>
   </div>`;
 }
 function discountInput(d){
-  return `<label>折扣（折）<input name="discount" type="number" min="1" max="10" step="0.1" value="${d}" required inputmode="decimal"></label>`;
+  const label=t('折扣（折）','Discount (%)','نسبة الخصم (%)');
+  const range=isZh()?'min="1" max="10" step="0.1"':'min="0" max="90" step="1"';
+  return `<label>${label}<input name="discount" type="number" dir="ltr" ${range} value="${inputRate(d)}" required inputmode="decimal"></label>`;
 }
 function editProduct(id){
   const current=product(id);
   const p=current||{id:Math.max(0,...state.products.map(p=>p.id))+1,name:'',price:'',discount:10,type:'squeeze',size:'',sound:'',desc:'',feels:[],fresh:false,active:false,bakery:false,image:''};
   const original=state.defaults.products.find(i=>i.id===p.id);
-  openEditor(current?'编辑商品':'新增商品',`
+  openEditor(current?t("编辑商品","Edit product","تعديل المنتج"):t("新增商品","Add product","إضافة منتج"),`
     ${imagePanel(p,'product',!!original)}
     <div class="fields">
-      ${field('商品名称','name',p.name,24,'placeholder="例如 草莓糯米喵"')}
-      ${dropdown('商品分类','type',p.type,['squeeze','ball','slime'])}
-      <label>原价（元）<input name="price" type="number" min="1" max="99999" step="0.01" value="${p.price}" required placeholder="0.00" inputmode="decimal"></label>
+      ${field(t("商品名称","Product name","اسم المنتج"),'name',p.name,isZh()?24:60,`placeholder="${t("例如 草莓糯米喵","Strawberry Mochi Cat","قطة الموتشي بالفراولة")}"`)}
+      ${dropdown(t("商品分类","Category","الفئة"),'type',p.type,['squeeze','ball','slime'])}
+      <label>${t("原价（美元）","Price (USD)","السعر بالدولار الأمريكي")}<input name="price" type="number" min="0.01" max="99999" step="0.01" value="${p.price}" required placeholder="0.00" inputmode="decimal"></label>
       ${discountInput(p.discount)}
     </div>
-    <div class="calc"><span>10 折为原价，支持一位小数</span><b id="price-now"></b></div>
+    <div class="calc"><span>${t("10 折为原价，支持一位小数","0% keeps the original price. Use whole numbers.","أدخل نسبة صحيحة. 0٪ يُبقي السعر الأصلي.")}</span><b id="price-now"></b></div>
     <div class="fields">
-      ${field('规格','size',p.size,20,'placeholder="例如 约 8 cm"')}
-      ${field('声音','sound',p.sound,16,'placeholder="例如 安静"')}
+      ${field(t("规格","Size","الحجم"),'size',p.size,isZh()?20:40,`placeholder="${t("例如 约 8 cm","About 8 cm","حوالي 8 سم")}"`)}
+      ${field(t("声音","Sound","الصوت"),'sound',p.sound,isZh()?16:40,`placeholder="${t("例如 安静","Quiet","هادئ")}"`)}
     </div>
-    <fieldset><legend>手感（可多选）</legend><div class="checks">${state.feelTypes.map(([name],i)=>checkbox('feel'+(i+1),p.feels.includes(i+1),name)).join('')}</div></fieldset>
-    <label>商品介绍<textarea name="desc" required maxlength="240" rows="3" placeholder="描述这款商品的外观和手感">${escapeHtml(p.desc)}</textarea></label>
-    <div class="checks flags">${checkbox('active',p.active,'在店铺上架')+checkbox('fresh',p.fresh,'标为新品')+checkbox('bakery',p.bakery,'加入烘焙房')}</div>`,
-    {kind:'product',id:p.id,item:p,image:p.image,original:original?.image,isNew:!current},current?'保存修改':'保存商品');
+    <fieldset><legend>${t("手感（可多选）","Textures (choose any)","الملمس (يمكن اختيار أكثر من نوع)")}</legend><div class="checks">${state.feelTypes.map(([name],i)=>checkbox('feel'+(i+1),p.feels.includes(i+1),name)).join('')}</div></fieldset>
+    <label>${t("商品介绍","Description","وصف المنتج")}<textarea name="desc" required maxlength="${isZh()?240:500}" rows="3" placeholder="${t("描述这款商品的外观和手感","Describe the look and feel","صف مظهر المنتج وملمسه")}">${escapeHtml(p.desc)}</textarea></label>
+    <div class="checks flags">${checkbox('active',p.active,t("在店铺上架","List in store","عرض في المتجر"))+checkbox('fresh',p.fresh,t("标为新品","Mark as new","وضع علامة جديد"))+checkbox('bakery',p.bakery,t("加入烘焙房","Add to Bakery","إضافة إلى المخبز"))}</div>`,
+    {kind:'product',id:p.id,item:p,image:p.image,original:original?.image,isNew:!current},current?t("保存修改","Save changes","حفظ التعديلات"):t("保存商品","Save product","حفظ المنتج"));
   bindEditor();
 }
 function editBanner(id){
   const b=banner(id);
-  openEditor('编辑首页宣传图',`
+  openEditor(t("编辑首页宣传图","Edit homepage banner","تعديل لافتة الصفحة الرئيسية"),`
     ${imagePanel(b,'banner',true)}
     <div class="fields">
-      ${field('标题首行（最多 4 字）','first',b.first,4)}
-      ${field('标题次行（最多 5 字）','second',b.second,5)}
+      ${field(t("标题首行（最多 4 字）","Headline 1 (16 max)","العنوان الأول (16 حرفًا)"),'first',b.first,isZh()?4:16)}
+      ${field(t("标题次行（最多 5 字）","Headline 2 (16 max)","العنوان الثاني (16 حرفًا)"),'second',b.second,isZh()?5:16)}
     </div>
-    ${field('副标题（最多 18 字）','subtitle',b.subtitle,18)}
+    ${field(t("副标题（最多 18 字）","Subtitle (60 max)","العنوان الفرعي (60 حرفًا)"),'subtitle',b.subtitle,isZh()?18:60)}
     <div class="fields">
-      ${field('按钮文案','button',b.button,5)}
-      ${dropdown('跳转分类','category',b.category,Object.keys(state.categories))}
+      ${field(t("按钮文案","Button text","نص الزر"),'button',b.button,isZh()?5:18)}
+      ${dropdown(t("跳转分类","Linked category","الفئة المستهدفة"),'category',b.category,Object.keys(state.categories))}
     </div>
-    ${field('图片说明','alt',b.alt,70)}
-    <div class="colors"><label>标题颜色 <input type="color" name="accent" value="${b.accent}"></label>
-      <label>手机背景 <input type="color" name="sky" value="${b.sky}"></label>
-      ${checkbox('active',b.active,'在首页启用')}</div>`,
+    ${field(t("图片说明","Alt text","وصف الصورة"),'alt',b.alt,isZh()?70:140)}
+    <div class="colors"><label>${t("标题颜色","Headline color","لون العنوان")} <input type="color" name="accent" value="${b.accent}"></label>
+      <label>${t("手机背景","Mobile background","خلفية الهاتف")} <input type="color" name="sky" value="${b.sky}"></label>
+      ${checkbox('active',b.active,t("在首页启用","Show on homepage","عرض على الصفحة الرئيسية"))}</div>`,
     {kind:'banner',id,item:b,image:b.image,original:state.defaults.banners.find(i=>i.id===id).image});
   bindEditor();
 }
 function formFields(){
-  return Object.fromEntries(new FormData($('#details')));
+  const fields=Object.fromEntries(new FormData($('#details')));
+  if('discount' in fields){
+    const input=fields.discount;
+    fields.discount=input===''?NaN:(isZh()?Number(input):(100-Number(input))/10);
+  }
+  return fields;
 }
 function preview(){
   if(!popup.open)return;
   const d=dialogState,f=formFields();
   if(d.kind==='product'){
     const val=Number(f.price);
-    $('#price-now').textContent=val>0&&validDiscount(+f.discount)?'实际售价 '+money(finalPrice(val,+f.discount)):'请填写价格与折扣';
+    const valid=val>=0.01&&validDiscount(+f.discount)&&!discountError(val,+f.discount);
+    $('#price-now').textContent=valid?t("实际售价 ","Final price ","السعر النهائي ")+money(finalPrice(val,+f.discount)):t("请填写价格与折扣","Enter a price and discount","أدخل السعر والخصم");
   }else if(d.kind==='banner'){
     const text=$$('.mini-copy>*').filter(i=>popup.contains(i));
     ['first','second','subtitle','button'].forEach((key,j)=>text[j].textContent=f[key]);
@@ -266,7 +318,7 @@ function preview(){
   }else if(d.kind==='discount'){
     $('#discount-preview').innerHTML=d.ids.map(id=>{
       const p=product(id);
-      return `<div><img src="${p.image}" width="44" height="44" alt=""><b>${escapeHtml(p.name)}</b><s>${money(p.price)}</s><strong>${validDiscount(+f.discount)?money(finalPrice(p.price,+f.discount)):'—'}</strong></div>`;
+      return `<div><img src="${p.image}" width="44" height="44" alt=""><b>${escapeHtml(p.name)}</b><s>${money(p.price)}</s><strong>${validDiscount(+f.discount)&&!discountError(p.price,+f.discount)?money(finalPrice(p.price,+f.discount)):'—'}</strong></div>`;
     }).join('');
   }
 }
@@ -282,10 +334,10 @@ function bindEditor(){
 function showPicture(){
   const d=dialogState;
   const src=d.objectUrl||d.image;
-  if(!$('#preview img'))$('#preview').innerHTML='<img width="125" height="125" alt="商品主图">';
+  if(!$('#preview img'))$('#preview').innerHTML=`<img width="125" height="125" alt="${t("商品主图","Product image","صورة المنتج")}">`;
   $('#preview img').src=src;
   $('[data-act="crop"]').disabled=false;
-  $('[data-act="upload"]').innerHTML=icon('upload')+'更换图片';
+  $('[data-act="upload"]').innerHTML=icon('upload')+t("更换图片","Replace","تغيير الصورة");
 }
 function resetPicture(){
   const d=dialogState;
@@ -298,7 +350,7 @@ async function cropImage(file){
   const d=dialogState;
   $('#form-error').hidden=true;
   try{
-    const src=file||d.blob||await fetch(d.image).then(r=>{if(!r.ok)throw Error('无法读取原图。');return r.blob()});
+    const src=file||d.blob||await fetch(d.image).then(r=>{if(!r.ok)throw Error(t("无法读取原图。","Could not read the original image.","تعذرت قراءة الصورة الأصلية."));return r.blob()});
     if(d!==dialogState)return;
     const blob=await window.editImage(src,d.kind);
     if(!blob||d!==dialogState)return;
@@ -324,51 +376,58 @@ async function cropImage(file){
 function setDiscount(ids){
   const single=ids.length===1?product(ids[0]):null;
   const value=single&&discounted(single)?single.discount:8.5;
-  openEditor(single?'设置商品折扣':`批量设置折扣 · ${ids.length} 件`,`
-    ${discountInput(value)}<div class="presets">${[7,8,8.5,9,9.5,10].map(n=>`<button type="button" class="soft" data-act="preset" data-id="${n}">${n===10?'恢复原价':n+' 折'}</button>`).join('')}</div>
-    <p class="explain">根据原价计算，四舍五入到分。折扣不会叠加。</p>
-    <div id="discount-preview"></div>`,{kind:'discount',ids},'确认保存');
+  openEditor(single?t("设置商品折扣","Set discount","ضبط الخصم"):t(`批量设置折扣 · ${ids.length} 件`,'Bulk discount · '+ids.length,'خصم جماعي · '+ids.length),`
+    ${discountInput(value)}<div class="presets">${[7,8,8.5,9,9.5,10].map(n=>`<button type="button" class="soft" data-act="preset" data-id="${n}">${n===10?t("恢复原价","Full price","السعر الأصلي"):discountLabel(n)}</button>`).join('')}</div>
+    <p class="explain">${t("根据原价计算，四舍五入到美分。折扣不会叠加。","Discounts apply to the original price and do not stack. Prices are rounded to the nearest cent.","يُحسب الخصم من السعر الأصلي ولا يُجمع مع خصم آخر. تُقرّب الأسعار لأقرب سنت أمريكي.")}</p>
+    <div id="discount-preview"></div>`,{kind:'discount',ids},t("确认保存","Save discount","حفظ الخصم"));
   bindEditor();
 }
 function bulkConfirm(action){
   const ids=[...chosen];if(!ids.length)return;
-  const what={'many-up':'上架','many-down':'下架',normal:'取消折扣'}[action];
-  const sentence=action==='normal'?'这些商品将恢复原价。':action==='many-down'?'商品将从店铺隐藏，之后可以重新上架。':'商品会出现在演示店铺中。';
-  openEditor(what+' '+ids.length+' 件商品',`<p>${sentence}</p><div class="selection">${ids.map(id=>`<span>${escapeHtml(product(id).name)}</span>`).join('')}</div>`,{kind:'confirm',ids,action,what},'确认'+what);
+  const what={'many-up':t('上架','List','عرض'),'many-down':t('下架','Hide','إخفاء'),normal:t("取消折扣","Remove discount","إلغاء الخصم")}[action];
+  const sentence=action==='normal'?t("这些商品将恢复原价。","These items will return to their original prices.","ستعود هذه المنتجات إلى أسعارها الأصلية."):action==='many-down'?t("商品将从店铺隐藏，之后可以重新上架。","These items will be hidden. You can list them again later.","ستختفي هذه المنتجات من المتجر. يمكنك عرضها مجددًا لاحقًا."):t("商品会出现在演示店铺中。","These items will appear in the demo store.","ستظهر هذه المنتجات في المتجر التجريبي.");
+  openEditor(what+t(' '+ids.length+' 件商品',' · '+ids.length,' · '+ids.length),`<p>${sentence}</p><div class="selection">${ids.map(id=>`<span>${escapeHtml(product(id).name)}</span>`).join('')}</div>`,{kind:'confirm',ids,action,what},t('确认'+what,'Confirm','تأكيد'));
 }
 function setBannerActive(list){
   if(list.some(b=>b.active))return true;
-  fail('首页至少需要一张启用中的宣传图。');return false;
+  fail(t("首页至少需要一张启用中的宣传图。","Keep at least one homepage banner active.","يجب تفعيل لافتة واحدة على الأقل في الصفحة الرئيسية."));return false;
 }
 async function submitEditor(e){
   e.preventDefault();
   if(busy)return;
   const d=dialogState,f=formFields(),next=structuredClone(state);
+  if(d.kind==='product'||d.kind==='discount'){
+    if(!validDiscount(+f.discount))return fail(t("折扣为 1 至 10 折，可填一位小数。","Enter a whole percentage from 0 to 90.","أدخل نسبة صحيحة من 0 إلى 90."));
+    const affected=d.kind==='product'?[f]:d.ids.map(product);
+    for(const item of affected){
+      const problem=discountError(+item.price,+f.discount);
+      if(problem)return fail(d.kind==='product'?problem:item.name+' · '+problem);
+    }
+  }
   if(d.kind==='discount'){
-    if(!validDiscount(+f.discount))return fail('折扣为 1 至 10 折，可填一位小数。');
     for(const p of next.products)if(d.ids.includes(p.id))p.discount=+f.discount;
-    return save(next,+f.discount===10?'已恢复原价':'商品折扣已更新');
+    return save(next,+f.discount===10?t("已恢复原价","Original price restored","تمت استعادة السعر الأصلي"):t("商品折扣已更新","Discount updated","تم تحديث الخصم"));
   }
   if(d.kind==='confirm'){
     for(const p of next.products)if(d.ids.includes(p.id)){
       if(d.action==='normal')p.discount=10;else p.active=d.action==='many-up';
     }
-    return save(next,`已为 ${d.ids.length} 件商品完成${d.what}`);
+    return save(next,t(`已为 ${d.ids.length} 件商品完成${d.what}`,'Products updated · '+d.ids.length,'تم تحديث المنتجات · '+d.ids.length));
   }
   if(d.kind==='banner'){
     const b=next.banners.find(b=>b.id===d.id);
     Object.assign(b,f,{image:d.image,active:!!f.active});
     if(!setBannerActive(next.banners))return;
-    return save(next,'首页宣传图已更新',b);
+    return save(next,t("首页宣传图已更新","Banner updated","تم تحديث اللافتة"),b);
   }
-  if(!d.blob&&!d.image)return fail('请先上传商品主图。');
+  if(!d.blob&&!d.image)return fail(t("请先上传商品主图。","Upload a product image first.","ارفع صورة المنتج أولًا."));
   const checks=state.feelTypes.map((_,i)=>i+1).filter(i=>f['feel'+i]);
-  if(!checks.length)return fail('请至少选择一种手感。');
+  if(!checks.length)return fail(t("请至少选择一种手感。","Choose at least one texture.","اختر نوع ملمس واحدًا على الأقل."));
   const feels=[...d.item.feels.filter(i=>checks.includes(i)),...checks.filter(i=>!d.item.feels.includes(i))];
   const item={id:d.id,name:f.name,type:f.type,price:+f.price,discount:+f.discount,feels,fresh:!!f.fresh,bakery:!!f.bakery,active:!!f.active,
     desc:f.desc.trim().replace(/\s*\n\s*/g,' '),size:f.size,sound:f.sound,image:d.image};
   if(d.isNew)next.products.unshift(item);else next.products[next.products.findIndex(p=>p.id===d.id)]=item;
-  await save(next,item.active?'商品已保存并上架':'商品已保存，当前未上架',item);
+  await save(next,item.active?t("商品已保存并上架","Product saved and listed","تم حفظ المنتج وعرضه"):t("商品已保存，当前未上架","Product saved and hidden","تم حفظ المنتج وإخفاؤه"),item);
   if(d.isNew&&!popup.open)resetFilters();
 }
 function clearSelection(){batching=false;chosen.clear()}
@@ -392,19 +451,19 @@ $('#table').onchange=e=>{
 async function changeStatus(id){
   const next=structuredClone(state);
   const p=next.products.find(p=>p.id===id);p.active=!p.active;
-  await save(next,p.name+(p.active?'已上架':'已下架'));
+  await save(next,p.name+t('',' · ',' · ')+(p.active?t("已上架","Listed","معروض"):t("已下架","Hidden","مخفي")));
 }
 function moveBanner(from,by){
   const next=structuredClone(state);
   const to=from+by;
   if(to<0||to>=next.banners.length)return;
   [next.banners[from],next.banners[to]]=[next.banners[to],next.banners[from]];
-  return save(next,'轮播顺序已更新');
+  return save(next,t("轮播顺序已更新","Banner order updated","تم تحديث ترتيب اللافتات"));
 }
 function enableBanner(id){
   const next=structuredClone(state),b=next.banners.find(b=>b.id===id);
   b.active=!b.active;
-  if(setBannerActive(next.banners))return save(next,b.active?'已启用宣传图':'已停用宣传图');
+  if(setBannerActive(next.banners))return save(next,b.active?t("已启用宣传图","Banner enabled","تم تفعيل اللافتة"):t("已停用宣传图","Banner disabled","تم تعطيل اللافتة"));
 }
 document.addEventListener('click',event=>{
   const el=event.target.closest('[data-act]');
@@ -426,7 +485,7 @@ document.addEventListener('click',event=>{
     case 'banner':editBanner(id);break;
     case 'move':moveBanner(id,+dir);break;
     case 'banner-toggle':enableBanner(id);break;
-    case 'preset':$('#details [name="discount"]').value=id;preview();break;
+    case 'preset':$('#details [name="discount"]').value=inputRate(id);preview();break;
     case 'upload':$('#file-input').click();break;
     case 'crop':cropImage();break;
     case 'default-image':resetPicture();break;
@@ -439,8 +498,16 @@ document.addEventListener('click',e=>{
   if(el.hash==='#view-store'){parent.demo.show('front');return;}
   section=el.hash.slice(1);navigate();
 });
+window.onDemoLanguageChange=()=>{
+  state=parent.demo.read();
+  clearTimeout(timer);
+  $('#toast').classList.remove('show');
+  $('#toast').textContent='';
+  $('#alert').hidden=true;
+  navigate(true);
+};
 async function init(){
   try{state=parent.demo.read();navigate()}
-  catch(e){$('#sync').textContent='未能同步';fail(e.message+' 请刷新页面重试。')}
+  catch(e){$('#sync').textContent=t("未能同步","Could not sync","تعذرت المزامنة");fail(e.message+t(" 请刷新页面重试。"," Refresh and try again."," حدّث الصفحة وحاول مجددًا."))}
 }
 init();

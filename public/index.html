@@ -12,33 +12,46 @@
   <link rel="preload" as="image" href="./assets/hero.webp" fetchpriority="high">
   <link rel="stylesheet" href="./demo.css">
   <script defer src="./seed.js"></script>
+  <script defer src="./catalog-locales.js"></script>
+  <script defer src="./language.js"></script>
   <script defer src="./demo.js"></script>
 </head>
 <body>
 <header>
-  <div class="intro"><strong>体验版</strong><span>修改仅在本页生效，刷新后重置</span></div>
-  <nav aria-label="切换体验">
-    <button id="front" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11v10h16V11M2 8l2-5h16l2 5m-20 0h20q0 6-5 3-2.5 3-5 0-2.5 3-5 0-5 3-5-3ZM10 21v-6h4v6"/></svg>店铺前台</button>
-    <button id="manage" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>管理后台</button>
+  <div class="intro"><strong id="mode">体验版</strong><span id="hint">修改仅在本页生效，刷新后重置</span></div>
+  <nav id="views" aria-label="切换体验">
+    <button id="front" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11v10h16V11M2 8l2-5h16l2 5m-20 0h20q0 6-5 3-2.5 3-5 0-2.5 3-5 0-5 3-5-3ZM10 21v-6h4v6"/></svg><span id="front-label">店铺前台</span></button>
+    <button id="manage" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span id="manage-label">管理后台</span></button>
   </nav>
   <div class="tools">
-    <button id="reset" aria-label="重置体验" title="重置体验"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.7 7M3 4v6h6"/></svg><span>重置体验</span></button>
-    <button id="share" aria-label="分享体验" title="分享体验"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="18.5" cy="5" r="3"/><circle cx="18.5" cy="19" r="3"/><path d="m8 10.5 7.6-4M8 13.5l7.6 4"/></svg><span>分享</span></button>
+    <label class="language-picker">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5C6.5 7 6.5 17 12 21.5M12 2.5C17.5 7 17.5 17 12 21.5"/></svg>
+      <b id="locale-label" aria-hidden="true">简体中文</b>
+      <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      <select id="language" aria-label="语言">
+        <option value="zh" lang="zh-CN">简体中文</option>
+        <option value="en" lang="en">English</option>
+        <option value="ar" dir="rtl" lang="ar">العربية</option>
+      </select>
+    </label>
+    <button id="reset" aria-label="重置体验" title="重置体验"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.7 7M3 4v6h6"/></svg><span id="reset-label">重置体验</span></button>
+    <button id="share" aria-label="分享体验" title="分享体验"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="18.5" cy="5" r="3"/><circle cx="18.5" cy="19" r="3"/><path d="m8 10.5 7.6-4M8 13.5l7.6 4"/></svg><span id="share-label">分享</span></button>
   </div>
 </header>
 <noscript>请使用支持 JavaScript 的浏览器打开捏捏岛体验版。</noscript>
+<p role="status" id="lang-warning" hidden></p>
 <main id="pages"></main>
 <dialog id="confirm" aria-labelledby="reset-title">
   <h2 id="reset-title">恢复初始体验？</h2>
-  <p>本页修改的商品、宣传图、收藏和购物袋都会重置。正式店铺不会受到影响。</p>
-  <form method="dialog"><button value="no">取消</button><button value="yes" class="primary">恢复初始状态</button></form>
+  <p id="reset-note">本页修改的商品、宣传图、收藏和购物袋都会重置。正式店铺不会受到影响。</p>
+  <form method="dialog"><button id="cancel" value="no">取消</button><button id="restore" value="yes" class="primary">恢复初始状态</button></form>
 </dialog>
 <dialog id="sharing" aria-labelledby="share-title">
   <h2 id="share-title">分享捏捏岛体验版</h2>
   <button class="close" id="close" aria-label="关闭分享"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
   <p id="share-note">扫码或打开链接即可体验前台和后台。每个人都从初始店铺开始，互不影响。</p>
   <img id="qr" src="./assets/share.png" width="212" height="212" alt="捏捏岛在线体验二维码">
-  <input id="address" aria-label="体验链接" value="https://nini-island-demo.proudserval32.chatgpt.site/" readonly>
+  <input dir="ltr" id="address" aria-label="体验链接" value="https://nini-island-demo.proudserval32.chatgpt.site/" readonly>
   <button id="copy" class="primary">复制体验链接</button>
   <div id="copied" role="status"></div>
 </dialog>

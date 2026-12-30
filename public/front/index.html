@@ -7,45 +7,46 @@
   <meta name="description" content="欢迎来捏捏岛，按手感挑选喜欢的捏捏乐、解压球和史莱姆。">
   <meta name="robots" content="noindex,nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self' blob:; form-action 'none'; base-uri 'none'">
-  <title>捏捏岛 Nini Island · 手作解压玩具店</title>
+  <title data-msg="title">捏捏岛 Nini Island · 手作解压玩具店</title>
   <link rel="icon" href="../assets/island.svg" type="image/svg+xml">
   <link rel="preload" as="font" href="../assets/round.ttf" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script defer src="messages.js"></script>
   <script defer src="shop.js"></script>
 </head>
 <body id="top">
-  <a href="#catalog" class="skip">跳到商品列表</a>
+  <a href="#catalog" class="skip" data-msg="skip">跳到商品列表</a>
   <div id="announcement">
-    <i data-i="truck"></i><span>全店满 <span data-value="freeShipping">¥99</span> 包邮</span><b aria-hidden="true">✦</b><span>满 <span data-value="giftThreshold">¥159</span> 送神秘捏捏</span>
-    <button data-action="dismiss" aria-label="关闭公告"><i data-i="x"></i></button>
+    <i data-i="truck"></i><span id="shipping-promo"></span><b aria-hidden="true">✦</b><span id="gift-promo"></span>
+    <button data-action="dismiss" data-label="dismiss" aria-label="关闭公告"><i data-i="x"></i></button>
   </div>
   <header>
     <div class="wrap header">
-      <button class="mobile-menu icon-btn" data-action="menu" aria-label="打开导航"><i data-i="menu"></i></button>
-      <a class="brand" href="#top" aria-label="捏捏岛首页">
+      <button class="mobile-menu icon-btn" data-action="menu" data-label="openMenu" aria-label="打开导航"><i data-i="menu"></i></button>
+      <a class="brand" href="#top" data-label="brandHome" aria-label="捏捏岛首页">
         <img src="../assets/island.svg" alt="" width="72" height="62">
-        <span>捏捏岛<small>NINI ISLAND</small></span>
+        <span><b data-msg="brand">捏捏岛</b><small data-msg="underBrand">NINI ISLAND</small></span>
       </a>
-      <nav id="nav" aria-label="主导航">
-        <a class="here" href="#top">首页</a>
+      <nav id="nav" data-label="navigation" aria-label="主导航">
+        <a class="here" href="#top" data-msg="home">首页</a>
         <div class="browse">
-          <button data-action="browse" aria-expanded="false" aria-controls="drop">全部商品<i data-i="down"></i></button>
+          <button data-action="browse" aria-expanded="false" aria-controls="drop"><span data-msg="shop">全部商品</span><i data-i="down"></i></button>
           <div id="drop" hidden></div>
         </div>
-        <button data-action="category" data-id="new">新品上岛</button>
-        <a href="#feel">手感指南</a>
-        <button data-action="about">关于小岛</button>
+        <button data-action="category" data-id="new" data-msg="newIn">新品上岛</button>
+        <a href="#feel" data-msg="textures">手感指南</a>
+        <button data-action="about" data-msg="about">关于小岛</button>
       </nav>
       <div class="utility">
-        <button class="icon-btn" data-action="search" aria-label="搜索商品"><i data-i="search"></i></button>
-        <button class="icon-btn" data-action="likes" aria-label="我的收藏"><i data-i="heart"></i><span id="wish-dot" hidden></span></button>
-        <button class="icon-btn bag-btn" data-action="bag" aria-label="购物袋"><i data-i="bag"></i><span id="badge">0</span></button>
+        <button class="icon-btn" data-action="search" data-label="search" aria-label="搜索商品"><i data-i="search"></i></button>
+        <button class="icon-btn" data-action="likes" data-label="likes" aria-label="我的收藏"><i data-i="heart"></i><span id="wish-dot" hidden></span></button>
+        <button class="icon-btn bag-btn" data-action="bag" data-label="bag" aria-label="购物袋"><i data-i="bag"></i><span id="badge">0</span></button>
       </div>
     </div>
   </header>
 
   <main>
-    <section class="hero" aria-label="岛上精选" aria-roledescription="轮播图" hidden>
+    <section class="hero" data-label="featured" aria-label="岛上精选" aria-roledescription="轮播图" hidden>
       <div class="scene">
         <img id="hero-img" alt="" fetchpriority="high" width="2172" height="724">
         <div class="copy">
@@ -54,28 +55,28 @@
           <p id="tagline"></p>
           <div class="actions">
             <button class="btn yellow" id="hero-cta" data-action="category" data-id="all"><i data-i="bag"></i><span>逛逛全部</span></button>
-            <button class="btn" data-action="random"><i data-i="die"></i>随机挑一个</button>
+            <button class="btn" data-action="random"><i data-i="die"></i><span data-msg="random">随机挑一个</span></button>
           </div>
         </div>
         <svg class="star-doodle" aria-hidden="true" viewBox="0 0 75 83"><g stroke="#40201c" stroke-linejoin="round" stroke-width="3"><path fill="#fff" d="M28 6Q29 37 52 38Q30 45 31 71Q26 43 4 40Q27 35 28 6Z"/><path fill="#ffdd50" d="M59 42Q60 58 73 60Q60 62 59 78Q56 61 45 60Q58 58 59 42Z"/></g></svg>
-        <div id="slides" role="group" aria-label="切换精选主题"></div>
+        <div id="slides" role="group" data-label="switchSlide" aria-label="切换精选主题"></div>
       </div>
       <svg class="wave" viewBox="0 0 1440 32" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 11Q60 34 120 14T240 14T360 14T480 14T600 14T720 14T840 14T960 14T1080 14T1200 14T1320 14T1440 14V32H0Z"/></svg>
     </section>
     <section id="feel" class="wrap">
-      <h2 class="heading"><i data-i="rays"></i>按手感挑选<i data-i="rays"></i></h2>
+      <h2 class="heading"><i data-i="rays"></i><span data-msg="chooseTexture">按手感挑选</span><i data-i="rays"></i></h2>
       <div id="feels"></div>
     </section>
 
     <section id="catalog" class="wrap">
       <h2 class="heading"><i data-i="rays"></i><span id="list-title">岛上好物</span><i data-i="rays"></i></h2>
       <div class="toolbar">
-        <div id="filters" role="group" aria-label="商品分类"></div>
+        <div id="filters" role="group" data-label="categories" aria-label="商品分类"></div>
         <div class="sort">
           <i data-i="sort"></i>
-          <select id="order" aria-label="商品排序">
-            <option value="default">人气推荐</option><option value="new">上新优先</option>
-            <option value="low">价格从低到高</option><option value="high">价格从高到低</option>
+          <select id="order" data-label="sort" aria-label="商品排序">
+            <option value="default" data-msg="popular">人气推荐</option><option value="new" data-msg="newest">上新优先</option>
+            <option value="low" data-msg="low">价格从低到高</option><option value="high" data-msg="high">价格从高到低</option>
           </select><i data-i="down"></i>
         </div>
       </div>
@@ -89,12 +90,12 @@
       <div class="footer-row">
         <div class="footer-brand"></div>
         <div class="footer-links">
-          <button data-action="about">关于小岛</button><button data-action="tips">玩具养护</button>
-          <button data-action="delivery">配送与赠品</button><button data-action="orders">我的清单</button>
+          <button data-action="about" data-msg="about">关于小岛</button><button data-action="tips" data-msg="tips">玩具养护</button>
+          <button data-action="delivery" data-msg="delivery">配送与赠品</button><button data-action="orders" data-msg="lists">我的清单</button>
         </div>
-        <a class="back" href="#top">回到顶部<i data-i="up"></i></a>
+        <a class="back" href="#top"><span data-msg="top">回到顶部</span><i data-i="up"></i></a>
       </div>
-      <div class="credits"><span>© 2026 捏捏岛 Nini Island</span><span>在线体验 · 商品与价格为示例，不会产生真实订单</span></div>
+      <div class="credits"><span data-msg="copyright">© 2026 捏捏岛 Nini Island</span><span data-msg="disclaimer">在线体验 · 商品与价格为示例，不会产生真实订单</span></div>
     </div>
   </footer>
   <dialog id="panel" aria-labelledby="panel-title"></dialog>
