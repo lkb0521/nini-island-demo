@@ -1,0 +1,246 @@
+/* Local-only image editor. Resolve with the cropped image Blob or null on cancel. */
+(() => {
+  'use strict';
+  const types = { product: [1000, 1000], banner: [2100, 700] };
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  let busy = false;
+
+  async function decode(file) {
+    if (!(file instanceof Blob) || !file.size) throw new Error('请选择一张有效的图片。');
+    if (file.size > 15 * 1024 * 1024) throw new Error('图片超过 15 MB，请压缩后再试。');
+    const sig = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    const matches = (...bytes) => bytes.every((b, i) => sig[i] === b);
+    const type = matches(255, 216, 255) ? 'image/jpeg'
+      : matches(137, 80, 78, 71, 13, 10, 26, 10) ? 'image/png'
+      : matches(82, 73, 70, 70) && String.fromCharCode(...sig.slice(8)) === 'WEBP' ? 'image/webp' : '';
+    if (!type) throw new Error('请使用 JPG、PNG 或 WebP 格式的图片。');
+    try {
+      const source = file.slice(0, file.size, type);
+      if (window.createImageBitmap) return await createImageBitmap(source);
+      const url = URL.createObjectURL(source);
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return image;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    } catch {
+      throw new Error('无法读取这张图片，请检查文件是否完整或换一张图片。');
+    }
+  }
+
+  async function encode(canvas) {
+    let mime = 'image/webp';
+    for (const quality of [0.94, 0.86, 0.75, 0.6]) {
+      let blob = await new Promise(resolve => canvas.toBlob(resolve, mime, quality));
+      if (!blob || blob.type !== mime) {
+        // Some Safari versions decode WebP but can only encode PNG or JPEG.
+        mime = 'image/jpeg';
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-over';
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+        blob = await new Promise(resolve => canvas.toBlob(resolve, mime, quality));
+        if (!blob || blob.type !== mime) throw new Error('浏览器无法导出图片，请换用新版浏览器。');
+      }
+      if (blob.size > 0 && blob.size < 3000000) return blob;
+    }
+    throw new Error('裁切后仍超过 3 MB，请换一张背景更简单的图片。');
+  }
+
+  function editor(image, kind) {
+    const [width, height] = types[kind];
+    const banner = kind === 'banner';
+    const title = banner ? '裁剪首页宣传图' : '裁剪商品图';
+    const icon = path => `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'crop-modal crop-' + kind;
+    dialog.setAttribute('aria-label', title);
+    dialog.innerHTML = `
+      <div class="crop-head">
+        <div class="crop-symbol">${icon('M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13')}</div>
+        <div><h2 class="crop-title">${title}</h2><div class="crop-spec">${banner ? '3∶1 横幅' : '1∶1 方图'} · ${width} × ${height} px</div></div>
+        <button class="crop-close" type="button" aria-label="关闭裁剪">${icon('M6 6l12 12M6 18L18 6')}</button>
+      </div>
+      <div class="crop-content">
+        <div class="crop-frame">
+          <canvas class="crop-canvas" width="${width}" height="${height}" tabindex="0" autofocus aria-label="裁剪预览，可拖动图片或用方向键移动"></canvas>
+          ${banner ? `<div class="crop-guides" aria-hidden="true">
+            <span class="crop-caption">文案区</span><span class="crop-phone">手机显示区</span>
+          </div>` : ''}
+        </div>
+        <div class="crop-hint">
+          <span>拖动图片或用方向键微调</span>
+          ${banner ? '<label class="crop-guide-label"><input class="crop-toggle" type="checkbox" checked>显示辅助线</label>' : ''}
+        </div>
+        <div class="crop-tools">
+          <div class="crop-zoom">
+            <button class="crop-minus" type="button" aria-label="缩小">${icon('M5 12h14')}</button>
+            <input class="crop-range" type="range" min="100" max="500" value="100" step="1" aria-label="缩放图片">
+            <button class="crop-plus" type="button" aria-label="放大">${icon('M5 12h14M12 5v14')}</button>
+            <output class="crop-percent">100%</output>
+          </div>
+          <button class="crop-turn" type="button" aria-label="顺时针旋转 90 度">${icon('M20 11A8 8 0 1 0 18 18M20 4v7h-7')}旋转</button>
+          <button class="crop-reset" type="button">重置</button>
+        </div>
+        <p class="crop-error" role="alert" hidden></p>
+      </div>
+      <div class="crop-actions">
+        <button type="button" class="crop-cancel">取消</button>
+        <button type="button" class="crop-save">应用裁剪</button>
+      </div>`;
+    const get = name => dialog.querySelector('.crop-' + name);
+    const canvas = get('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('无法打开裁剪工具，请刷新页面后重试。');
+
+    // All measurements are in the final bitmap's pixels, independent of device width.
+    let turns = 0, zoom = 1, x = 0, y = 0;
+    let drag = null, frame = 0, saving = false;
+    const scale = () => zoom * Math.max(
+      width / (turns % 2 ? image.height : image.width),
+      height / (turns % 2 ? image.width : image.height)
+    );
+    function draw() {
+      frame = 0;
+      const factor = scale();
+      const w = image.width * factor, h = image.height * factor;
+      const maxX = Math.max(0, ((turns % 2 ? h : w) - width) / 2);
+      const maxY = Math.max(0, ((turns % 2 ? w : h) - height) / 2);
+      x = clamp(x, -maxX, maxX);
+      y = clamp(y, -maxY, maxY);
+      ctx.clearRect(0, 0, width, height);
+      ctx.save();
+      ctx.imageSmoothingQuality = 'high';
+      ctx.translate(width / 2 + x, height / 2 + y);
+      ctx.rotate(turns * Math.PI / 2);
+      ctx.drawImage(image, -w / 2, -h / 2, w, h);
+      ctx.restore();
+    }
+    function refresh() {
+      if (!frame) frame = requestAnimationFrame(draw);
+    }
+    function setZoom(percent) {
+      if (saving) return;
+      const value = clamp(Math.round(percent), 100, 500);
+      const ratio = value / 100 / zoom;
+      x *= ratio;
+      y *= ratio;
+      zoom = value / 100;
+      get('percent').textContent = value + '%';
+      get('range').value = value;
+      get('range').setAttribute('aria-valuetext', value + '%');
+      get('minus').disabled = value === 100;
+      get('plus').disabled = value === 500;
+      refresh();
+    }
+
+    canvas.onpointerdown = event => {
+      if (saving || !event.isPrimary || event.button !== 0) return;
+      canvas.setPointerCapture(event.pointerId);
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    };
+    canvas.onpointermove = event => {
+      if (saving || drag?.id !== event.pointerId) return;
+      const ratio = width / canvas.getBoundingClientRect().width;
+      x += (event.clientX - drag.x) * ratio;
+      y += (event.clientY - drag.y) * ratio;
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      refresh();
+    };
+    canvas.onlostpointercapture = () => { drag = null; };
+    canvas.onkeydown = event => {
+      const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+      if (saving || !direction) return;
+      event.preventDefault();
+      const step = event.shiftKey ? 20 : 2;
+      x += direction[0] * step;
+      y += direction[1] * step;
+      refresh();
+    };
+    get('range').oninput = e => setZoom(e.target.valueAsNumber);
+    get('minus').onclick = () => setZoom(zoom * 100 - 10);
+    get('plus').onclick = () => setZoom(zoom * 100 + 10);
+    get('turn').onclick = () => {
+      const oldScale = scale();
+      turns = (turns + 1) % 4;
+      const ratio = scale() / oldScale;
+      [x, y] = [-y * ratio, x * ratio];
+      refresh();
+    };
+    get('reset').onclick = () => {
+      x = y = turns = 0;
+      setZoom(100);
+    };
+    if (banner) get('toggle').onchange = e => { get('guides').hidden = !e.target.checked; };
+
+    return new Promise((resolve, reject) => {
+      let result = null;
+      function cleanUp() {
+        cancelAnimationFrame(frame);
+        dialog.remove();
+        canvas.width = 0;
+      }
+      dialog.onclose = () => {
+        cleanUp();
+        resolve(result);
+      };
+      dialog.oncancel = e => e.stopPropagation();
+      dialog.onkeydown = e => { if (e.key === 'Escape') e.stopPropagation(); };
+      get('close').onclick = get('cancel').onclick = () => dialog.close();
+      get('save').onclick = async () => {
+        if (saving) return;
+        saving = true;
+        get('error').hidden = true;
+        get('save').disabled = true;
+        get('save').textContent = '处理中…';
+        get('tools').inert = true;
+        try {
+          cancelAnimationFrame(frame);
+          draw();
+          const blob = await encode(canvas);
+          if (!dialog.open) return;
+          result = blob;
+          dialog.close();
+        } catch (error) {
+          if (!dialog.open) return;
+          get('error').textContent = error.message || '图片处理失败，请重试。';
+          get('error').hidden = false;
+          get('error').scrollIntoView({ block: 'nearest' });
+          get('tools').inert = false;
+          get('save').disabled = false;
+          get('save').textContent = '应用裁剪';
+          saving = false;
+        }
+      };
+      try {
+        document.body.append(dialog);
+        draw();
+        setZoom(100);
+        dialog.showModal();
+      } catch {
+        cleanUp();
+        reject(new Error('无法打开裁剪工具，请使用新版浏览器重试。'));
+      }
+    });
+  }
+
+  window.editImage = async (file, kind) => {
+    if (kind !== 'product' && kind !== 'banner') throw new Error('请选择商品图或首页宣传图。');
+    if (busy) throw new Error('请先完成当前图片的裁剪。');
+    busy = true;
+    let image;
+    try {
+      image = await decode(file);
+      return await editor(image, kind);
+    } finally {
+      image?.close?.();
+      busy = false;
+    }
+  };
+})();

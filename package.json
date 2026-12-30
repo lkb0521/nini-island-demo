@@ -1,0 +1,14 @@
+{
+  "name": "nini-island-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "捏捏岛商城与商品管理体验版",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test"
+  }
+}

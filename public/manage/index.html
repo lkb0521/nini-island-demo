@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self' blob:; form-action 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#fffdf7">
+  <title>商品管理 · 捏捏岛店主后台</title>
+  <link rel="icon" href="../assets/island.svg">
+  <link rel="stylesheet" href="./admin.css">
+  <link rel="stylesheet" href="./crop.css">
+  <script defer src="./crop.js"></script>
+  <script defer src="./admin.js"></script>
+</head>
+<body>
+  <aside id="rail">
+    <div class="identity"><img src="../assets/island.svg" width="57" height="50" alt=""><b>捏捏岛<small>NINI ISLAND</small></b></div>
+    <div class="rail-label">店铺管理</div>
+    <nav id="sections" aria-label="管理菜单">
+      <a href="#products"><i data-icon="box"></i>商品管理</a>
+      <a href="#discounts"><i data-icon="sale"></i>折扣管理</a>
+      <a href="#banners"><i data-icon="photo"></i>首页宣传图</a>
+    </nav>
+    <div class="profile">
+      <img src="../assets/feel1.webp" alt="" width="44" height="44">
+      <div><b>店主体验</b><small><i data-icon="lock"></i>演示模式</small></div>
+    </div>
+    <a class="visit mobile" href="#view-store"><i data-icon="shop"></i>查看店铺</a>
+  </aside>
+  <main>
+    <div class="main-head">
+      <div><h1 id="title">商品管理</h1><span id="sync" role="status">正在打开体验版…</span></div>
+      <div class="main-actions"><a class="visit desktop" href="#view-store"><i data-icon="shop"></i>查看店铺</a>
+        <button id="add" class="primary" data-act="add" hidden><i data-icon="plus"></i>新增商品</button></div>
+    </div>
+    <div id="alert" role="alert" hidden></div>
+    <section id="goods" hidden>
+      <div id="status-filters"></div>
+      <div class="sheet">
+        <div id="tools">
+          <label class="search"><i data-icon="search"></i><input type="search" id="keyword" aria-label="搜索商品名称" placeholder="搜索商品名称" autocomplete="off"></label>
+          <label class="select"><select aria-label="筛选分类" id="category"><option value="all">全部分类</option><option value="squeeze">捏捏乐</option><option value="ball">解压球</option><option value="slime">史莱姆</option></select><i data-icon="chev"></i></label>
+          <button id="bulk" data-act="bulk"><i data-icon="multi"></i>批量操作</button>
+        </div>
+        <div class="batch" id="batch" hidden></div>
+        <div id="table"></div>
+        <div id="paging"></div>
+      </div>
+    </section>
+    <section id="posters" hidden></section>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
