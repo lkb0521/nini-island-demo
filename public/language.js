@@ -2,7 +2,8 @@
 
 // Only a language preference is stored. Catalog changes follow the store's own lifecycle.
 const islandLanguage = (() => {
-  const supported = ['zh', 'en', 'ar'];
+  // Translation arguments use this order in all views.
+  const supported = ['zh', 'en', 'ar', 'es', 'fr'];
   const url = new URL(location.href);
   const urlLanguage = url.searchParams.get('lang');
   const key = 'nini.language';
@@ -17,7 +18,7 @@ const islandLanguage = (() => {
   if (supported.includes(urlLanguage)) {
     try { localStorage.setItem(key, current); } catch {}
   }
-  const t = (zh,en,ar) => current === 'ar' ? ar : current === 'en' ? en : zh;
+  const t = (...labels) => labels[supported.indexOf(current)] ?? labels[1] ?? labels[0];
 
   function bind(render, canChange = () => true) {
     const select = document.getElementById('language');
@@ -25,8 +26,8 @@ const islandLanguage = (() => {
       document.documentElement.lang = current === 'zh' ? 'zh-CN' : current;
       document.documentElement.dir = current === 'ar' ? 'rtl' : 'ltr';
       select.value = current;
-      select.title = t('切换语言','Change language','تغيير اللغة');
-      select.setAttribute('aria-label', t('语言','Language','اللغة'));
+      select.title = t('切换语言','Change language','تغيير اللغة','Cambiar idioma','Changer de langue');
+      select.setAttribute('aria-label', t('语言','Language','اللغة','Idioma','Langue'));
       render();
     }
     select.onchange = () => {

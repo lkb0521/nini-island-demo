@@ -193,5 +193,197 @@ const catalogLocales = {
       ['مطاطي', 'مدّه واطوه'],
       ['متماسك', 'لضغطة أقوى']
     ]
+  },
+  es: {
+    products: {
+      1: {
+        name: 'Gatito mochi de fresa',
+        desc: 'Este gatito lleva una fresa roja en la cabeza. Apriétale los mofletes y mira cómo vuelven a inflarse poquito a poco.',
+        size: 'Unos 8 cm', sound: 'Silencioso'
+      },
+      2: {
+        name: 'Pelota de melocotón',
+        desc: 'Aprieta despacio y siente cómo ruedan las bolitas rosas y blancas entre tus dedos. ¿Oyes el clic que hacen al chocar?',
+        size: 'Unos 6,5 cm', sound: 'Clics suaves'
+      },
+      3: {
+        name: 'Slime galaxia lila',
+        desc: 'Vierte un cielo de color lila en la palma de la mano. Estíralo y verás estrellitas doradas flotar entre destellos.',
+        size: 'Unos 120 ml', sound: 'Burbujeo suave'
+      },
+      4: {
+        name: 'Tostada con mantequilla',
+        desc: 'Una rebanada gruesa de bordes dorados y firmes. Hunde el dedo en el centro esponjoso y espera a que vuelva a asomar la sonrisa.',
+        size: 'Unos 8 cm', sound: 'Silencioso'
+      },
+      5: {
+        name: 'Pelota gel océano',
+        desc: 'Un trocito de mar en tu mano. Haz rodar esta pelota azul transparente para descubrir las figuritas marinas y dale la forma que quieras.',
+        size: 'Unos 6 cm', sound: 'Silencioso'
+      },
+      6: {
+        name: 'Estrellita de crema',
+        desc: 'Cinco puntas redonditas y una sonrisa radiante. Esta estrella blandita y elástica te hará compañía mientras ves tu serie favorita.',
+        size: 'Unos 7 cm', sound: 'Silencioso'
+      },
+      7: {
+        name: 'Slime nube de menta',
+        desc: 'Una nube de color verde menta y blanco leche. Dóblala y estírala hasta que los dos colores se fundan en un verde pastel.',
+        size: 'Unos 120 ml', sound: 'Leve susurro'
+      },
+      8: {
+        name: 'Patita de gato rosa',
+        desc: 'Una patita blanca con almohadillas rosas. Presiónalas una a una con la punta de los dedos y mira cómo recuperan su forma.',
+        size: 'Unos 7 cm', sound: 'Silencioso'
+      },
+      9: {
+        name: 'Pelota de uvas',
+        desc: 'Un racimo de uvas bien redondas. Cierra la mano y siente cómo se desplazan las bolitas una a una con un ligero chasquido.',
+        size: 'Unos 6,5 cm', sound: 'Chasquidos'
+      },
+      10: {
+        name: 'Rollito de fresa y nata',
+        desc: 'Una espiral de nata envuelta en bizcocho rosa. Aplasta despacio el centro blandito y suéltalo para que vuelva a quedar redondo.',
+        size: 'Unos 8 cm', sound: 'Silencioso'
+      },
+      11: {
+        name: 'Slime de soda de naranja',
+        desc: 'Tan brillante como un refresco de naranja recién abierto. Extiéndelo, dóblalo para atrapar un poco de aire y explota las burbujas con los dedos.',
+        size: 'Unos 120 ml', sound: 'Burbujeo'
+      },
+      12: {
+        name: 'Perrito de flan',
+        desc: 'Este perrito de flan lleva un sombrero de caramelo. Ofrece un poco de resistencia al apretarlo y recupera su forma en cuanto lo sueltas.',
+        size: 'Unos 8 cm', sound: 'Silencioso'
+      }
+    },
+    banners: {
+      1: {
+        first: '¡Aprieta', second: 'y sonríe!',
+        subtitle: 'Squishies, pelotas antiestrés y slime hechos a mano.',
+        button: 'Ver todo',
+        alt: 'Gatito mochi, pelota de bolitas rosas y estrella amarilla sobre las nubes'
+      },
+      2: {
+        first: '¡Dulces', second: 'de juguete!',
+        subtitle: 'Elige tu squishy de tostada, flan o rollito de fresa.',
+        button: 'Pastelería',
+        alt: 'Juguetes blanditos con forma de dulces de la pastelería de la isla'
+      },
+      3: {
+        first: '¡Estira', second: 'la galaxia!',
+        subtitle: 'Toda una galaxia brillante en un bote de slime.',
+        button: 'Ver slime',
+        alt: 'Slime de colores con destellos que sale de un bote transparente'
+      }
+    },
+    categories: {
+      all: 'Todos', squeeze: 'Squishies', ball: 'Antiestrés', slime: 'Slime',
+      new: 'Novedades', bakery: 'Pastelería', sale: 'Ofertas'
+    },
+    feelTypes: [
+      ['Blandito', 'Se infla despacio'],
+      ['Crujiente', 'Bolitas que suenan'],
+      ['Rebotón', 'Como gelatina'],
+      ['Sedoso', 'Fresco y suave'],
+      ['Elástico', 'Estira y amasa'],
+      ['Firme', 'Aprieta con ganas']
+    ]
+  },
+  fr: {
+    products: {
+      1: {
+        name: 'Chat mochi à la fraise',
+        desc: 'Ce chaton porte une fraise rouge sur la tête. Presse ses bonnes joues et regarde-les se regonfler tout doucement.',
+        size: 'Env. 8 cm', sound: 'Silencieux'
+      },
+      2: {
+        name: 'Balle pêche à perles',
+        desc: 'Serre la balle tout doucement. Les petites perles roses et blanches roulent entre tes doigts et s’entrechoquent avec de petits clics.',
+        size: 'Env. 6,5 cm', sound: 'Petits clics'
+      },
+      3: {
+        name: 'Slime galaxie lilas',
+        desc: 'Verse un ciel couleur lilas au creux de ta main. Étire-le pour voir les petites étoiles dorées flotter parmi les paillettes.',
+        size: 'Env. 120 ml', sound: 'Petits pops'
+      },
+      4: {
+        name: 'Tartine beurrée',
+        desc: 'Une tranche bien épaisse aux bords fermes et dorés. Appuie sur le cœur moelleux et attends de voir le sourire réapparaître.',
+        size: 'Env. 8 cm', sound: 'Silencieux'
+      },
+      5: {
+        name: 'Balle gel océan',
+        desc: 'Un petit bout de mer dans ta main. Fais rouler cette balle bleue translucide pour découvrir ses décors marins, puis déforme-la à volonté.',
+        size: 'Env. 6 cm', sound: 'Silencieux'
+      },
+      6: {
+        name: 'Étoile à la crème',
+        desc: 'Cinq pointes rebondies et un grand sourire. Cette étoile toute douce et élastique te tient compagnie devant ta série préférée.',
+        size: 'Env. 7 cm', sound: 'Silencieux'
+      },
+      7: {
+        name: 'Slime nuage menthe',
+        desc: 'Un nuage de vert menthe et de blanc laiteux. Plie-le et étire-le jusqu’à ce que les deux couleurs se fondent en un joli vert pastel.',
+        size: 'Env. 120 ml', sound: 'Léger bruissement'
+      },
+      8: {
+        name: 'Patte de chat rose',
+        desc: 'Une patte blanche aux petits coussinets roses. Presse-les un par un du bout des doigts et regarde chacun reprendre sa forme.',
+        size: 'Env. 7 cm', sound: 'Silencieux'
+      },
+      9: {
+        name: 'Balle grappe de raisin',
+        desc: 'Une grappe de raisin aux grains bien ronds. Referme la main et sens les billes glisser une à une avec un léger cliquetis.',
+        size: 'Env. 6,5 cm', sound: 'Cliquetis'
+      },
+      10: {
+        name: 'Roulé fraise et crème',
+        desc: 'Une spirale de crème dans une génoise rose. Aplatis doucement le cœur moelleux, puis relâche pour le voir s’arrondir à nouveau.',
+        size: 'Env. 8 cm', sound: 'Silencieux'
+      },
+      11: {
+        name: 'Slime soda à l’orange',
+        desc: 'Aussi pétillant qu’un soda à l’orange tout juste ouvert. Étale le slime, replie-le pour piéger de l’air et fais éclater les bulles du bout des doigts.',
+        size: 'Env. 120 ml', sound: 'Pétillement'
+      },
+      12: {
+        name: 'Chiot flan au caramel',
+        desc: 'Un chiot en forme de flan coiffé de caramel. Il résiste un peu quand tu le serres et reprend aussitôt sa forme quand tu le lâches.',
+        size: 'Env. 8 cm', sound: 'Silencieux'
+      }
+    },
+    banners: {
+      1: {
+        first: 'Tout doux,', second: 'tout mou !',
+        subtitle: 'Squishies, balles antistress et slime faits main.',
+        button: 'Tout voir',
+        alt: 'Chat mochi, balle à perles roses et étoile jaune sur des nuages'
+      },
+      2: {
+        first: 'Gâteaux', second: 'à presser',
+        subtitle: 'Quel squishy te tente ? Tartine, flan ou roulé ?',
+        button: 'Pâtisserie',
+        alt: 'Jouets tout doux en forme de desserts de la pâtisserie de l’île'
+      },
+      3: {
+        first: 'Étire', second: 'les étoiles !',
+        subtitle: 'Une galaxie scintillante dans un pot de slime.',
+        button: 'Voir le slime',
+        alt: 'Slime coloré et pailleté qui coule d’un pot transparent'
+      }
+    },
+    categories: {
+      all: 'Tout voir', squeeze: 'Squishies', ball: 'Balles antistress', slime: 'Slime',
+      new: 'Nouveautés', bakery: 'Pâtisserie', sale: 'Promos'
+    },
+    feelTypes: [
+      ['Moelleux', 'Se regonfle en douceur'],
+      ['Craquant', 'Petits clics de billes'],
+      ['Rebondi', 'Tremble comme un flan'],
+      ['Soyeux', 'Frais et lisse'],
+      ['Extensible', 'Étire et malaxe'],
+      ['Ferme', 'Serre bien fort']
+    ]
   }
 };

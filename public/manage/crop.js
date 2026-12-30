@@ -6,14 +6,14 @@
   let busy = false;
 
   async function decode(file) {
-    if (!(file instanceof Blob) || !file.size) throw new Error(t("请选择一张有效的图片。","Choose a valid image.","اختر صورة صالحة."));
-    if (file.size > 15 * 1024 * 1024) throw new Error(t("图片超过 15 MB，请压缩后再试。","Compress the image to 15 MB or less and try again.","اضغط الصورة إلى 15 ميغابايت أو أقل ثم حاول مجددًا."));
+    if (!(file instanceof Blob) || !file.size) throw new Error(t("请选择一张有效的图片。","Choose a valid image.","اختر صورة صالحة.","Elige una imagen válida.","Choisissez une image valide."));
+    if (file.size > 15 * 1024 * 1024) throw new Error(t("图片超过 15 MB，请压缩后再试。","Compress the image to 15 MB or less and try again.","اضغط الصورة إلى 15 ميغابايت أو أقل ثم حاول مجددًا.","Comprime la imagen a 15 MB o menos y vuelve a intentarlo.","Compressez l’image à 15 Mo ou moins et réessayez."));
     const sig = new Uint8Array(await file.slice(0, 12).arrayBuffer());
     const matches = (...bytes) => bytes.every((b, i) => sig[i] === b);
     const type = matches(255, 216, 255) ? 'image/jpeg'
       : matches(137, 80, 78, 71, 13, 10, 26, 10) ? 'image/png'
       : matches(82, 73, 70, 70) && String.fromCharCode(...sig.slice(8)) === 'WEBP' ? 'image/webp' : '';
-    if (!type) throw new Error(t("请使用 JPG、PNG 或 WebP 格式的图片。","Use a JPG, PNG or WebP image.","اختر صورة بصيغة JPG أو PNG أو WebP."));
+    if (!type) throw new Error(t("请使用 JPG、PNG 或 WebP 格式的图片。","Use a JPG, PNG or WebP image.","اختر صورة بصيغة JPG أو PNG أو WebP.","Usa una imagen JPG, PNG o WebP.","Utilisez une image JPG, PNG ou WebP."));
     try {
       const source = file.slice(0, file.size, type);
       if (window.createImageBitmap) return await createImageBitmap(source);
@@ -27,7 +27,7 @@
         URL.revokeObjectURL(url);
       }
     } catch {
-      throw new Error(t("无法读取这张图片，请检查文件是否完整或换一张图片。","Cannot read the file. Check it or choose another image.","تعذرت قراءة الملف. تحقق منه أو اختر صورة أخرى."));
+      throw new Error(t("无法读取这张图片，请检查文件是否完整或换一张图片。","Cannot read the file. Check it or choose another image.","تعذرت قراءة الملف. تحقق منه أو اختر صورة أخرى.","No se puede leer el archivo. Revísalo o elige otra imagen.","Impossible de lire le fichier. Vérifiez-le ou choisissez une autre image."));
     }
   }
 
@@ -45,17 +45,17 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.restore();
         blob = await new Promise(resolve => canvas.toBlob(resolve, mime, quality));
-        if (!blob || blob.type !== mime) throw new Error(t("浏览器无法导出图片，请换用新版浏览器。","This browser cannot export the image. Try a newer version.","لا يمكن لهذا المتصفح تصدير الصورة. جرّب إصدارًا أحدث."));
+        if (!blob || blob.type !== mime) throw new Error(t("浏览器无法导出图片，请换用新版浏览器。","This browser cannot export the image. Try a newer version.","لا يمكن لهذا المتصفح تصدير الصورة. جرّب إصدارًا أحدث.","Este navegador no puede exportar la imagen. Prueba una versión más reciente.","Ce navigateur ne peut pas exporter l’image. Essayez une version plus récente."));
       }
       if (blob.size > 0 && blob.size < 3000000) return blob;
     }
-    throw new Error(t("裁切后仍超过 3 MB，请换一张背景更简单的图片。","The cropped image exceeds 3 MB. Try a simpler background.","يتجاوز حجم الصورة بعد الاقتصاص 3 ميغابايت. جرّب صورة بخلفية أبسط."));
+    throw new Error(t("裁切后仍超过 3 MB，请换一张背景更简单的图片。","The cropped image exceeds 3 MB. Try a simpler background.","يتجاوز حجم الصورة بعد الاقتصاص 3 ميغابايت. جرّب صورة بخلفية أبسط.","La imagen recortada supera los 3 MB. Prueba con un fondo más sencillo.","L’image recadrée dépasse 3 Mo. Essayez un arrière-plan plus simple."));
   }
 
   function editor(image, kind) {
     const [width, height] = types[kind];
     const banner = kind === 'banner';
-    const title = banner ? t("裁剪首页宣传图","Crop banner","اقتصاص اللافتة") : t("裁剪商品图","Crop product image","اقتصاص صورة المنتج");
+    const title = banner ? t("裁剪首页宣传图","Crop banner","اقتصاص اللافتة","Recortar banner","Recadrer la bannière") : t("裁剪商品图","Crop product image","اقتصاص صورة المنتج","Recortar imagen del producto","Recadrer l’image du produit");
     const icon = path => `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
     const dialog = document.createElement('dialog');
     dialog.className = 'crop-modal crop-' + kind;
@@ -63,40 +63,40 @@
     dialog.innerHTML = `
       <div class="crop-head">
         <div class="crop-symbol">${icon('M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13')}</div>
-        <div><h2 class="crop-title">${title}</h2><div class="crop-spec">${banner ? t("3∶1 横幅","3:1 banner","لافتة 3:1") : t("1∶1 方图","1:1 square","مربع 1:1")} · <bdi dir="ltr">${width} × ${height} px</bdi></div></div>
-        <button class="crop-close" type="button" aria-label="${t("关闭裁剪","Close crop tool","إغلاق أداة الاقتصاص")}">${icon('M6 6l12 12M6 18L18 6')}</button>
+        <div><h2 class="crop-title">${title}</h2><div class="crop-spec">${banner ? t("3∶1 横幅","3:1 banner","لافتة 3:1","Banner 3:1","Bannière 3:1") : t("1∶1 方图","1:1 square","مربع 1:1","Cuadrado 1:1","Carré 1:1")} · <bdi dir="ltr">${width} × ${height} px</bdi></div></div>
+        <button class="crop-close" type="button" aria-label="${t("关闭裁剪","Close crop tool","إغلاق أداة الاقتصاص","Cerrar la herramienta de recorte","Fermer l’outil de recadrage")}">${icon('M6 6l12 12M6 18L18 6')}</button>
       </div>
       <div class="crop-content">
         <div class="crop-frame">
-          <canvas class="crop-canvas" width="${width}" height="${height}" tabindex="0" autofocus aria-label="${t("裁剪预览，可拖动图片或用方向键移动","Crop preview. Drag or use the arrow keys to move the image.","معاينة الاقتصاص. اسحب الصورة أو استخدم مفاتيح الأسهم لتحريكها.")}"></canvas>
+          <canvas class="crop-canvas" width="${width}" height="${height}" tabindex="0" autofocus aria-label="${t("裁剪预览，可拖动图片或用方向键移动","Crop preview. Drag or use the arrow keys to move the image.","معاينة الاقتصاص. اسحب الصورة أو استخدم مفاتيح الأسهم لتحريكها.","Vista previa del recorte. Arrastra la imagen o usa las flechas del teclado para moverla.","Aperçu du recadrage. Faites glisser l’image ou utilisez les flèches du clavier pour la déplacer.")}"></canvas>
           ${banner ? `<div class="crop-guides" aria-hidden="true">
-            <span class="crop-caption">${t("文案区","Text area","منطقة النص")}</span><span class="crop-phone">${t("手机显示区","Mobile view","عرض الهاتف")}</span>
+            <span class="crop-caption">${t("文案区","Text area","منطقة النص","Zona de texto","Zone de texte")}</span><span class="crop-phone">${t("手机显示区","Mobile view","عرض الهاتف","Vista móvil","Vue mobile")}</span>
           </div>` : ''}
         </div>
         <div class="crop-hint">
-          <span>${t("拖动图片或用方向键微调","Drag the image or use the arrow keys","اسحب الصورة أو استخدم مفاتيح الأسهم")}</span>
-          ${banner ? `<label class="crop-guide-label"><input class="crop-toggle" type="checkbox" checked>${t("显示辅助线","Show guides","إظهار الأدلة")}</label>` : ''}
+          <span>${t("拖动图片或用方向键微调","Drag the image or use the arrow keys","اسحب الصورة أو استخدم مفاتيح الأسهم","Arrastra la imagen o usa las flechas del teclado","Faites glisser l’image ou utilisez les flèches du clavier")}</span>
+          ${banner ? `<label class="crop-guide-label"><input class="crop-toggle" type="checkbox" checked>${t("显示辅助线","Show guides","إظهار الأدلة","Mostrar guías","Afficher les repères")}</label>` : ''}
         </div>
         <div class="crop-tools">
           <div class="crop-zoom">
-            <button class="crop-minus" type="button" aria-label="${t("缩小","Zoom out","تصغير")}">${icon('M5 12h14')}</button>
-            <input class="crop-range" type="range" min="100" max="500" value="100" step="1" aria-label="${t("缩放图片","Zoom","حجم الصورة")}">
-            <button class="crop-plus" type="button" aria-label="${t("放大","Zoom in","تكبير")}">${icon('M5 12h14M12 5v14')}</button>
+            <button class="crop-minus" type="button" aria-label="${t("缩小","Zoom out","تصغير","Alejar","Réduire")}">${icon('M5 12h14')}</button>
+            <input class="crop-range" type="range" min="100" max="500" value="100" step="1" aria-label="${t("缩放图片","Zoom","حجم الصورة","Zoom","Zoom")}">
+            <button class="crop-plus" type="button" aria-label="${t("放大","Zoom in","تكبير","Acercar","Agrandir")}">${icon('M5 12h14M12 5v14')}</button>
             <output class="crop-percent">100%</output>
           </div>
-          <button class="crop-turn" type="button" aria-label="${t("顺时针旋转 90 度","Rotate 90° clockwise","تدوير 90 درجة باتجاه عقارب الساعة")}">${icon('M20 11A8 8 0 1 0 18 18M20 4v7h-7')}${t('旋转','Rotate','تدوير')}</button>
-          <button class="crop-reset" type="button">${t("重置","Reset","إعادة الضبط")}</button>
+          <button class="crop-turn" type="button" aria-label="${t("顺时针旋转 90 度","Rotate 90° clockwise","تدوير 90 درجة باتجاه عقارب الساعة","Girar 90° en el sentido de las agujas del reloj","Pivoter de 90° dans le sens horaire")}">${icon('M20 11A8 8 0 1 0 18 18M20 4v7h-7')}${t('旋转','Rotate','تدوير',"Girar","Pivoter")}</button>
+          <button class="crop-reset" type="button">${t("重置","Reset","إعادة الضبط","Restablecer","Réinitialiser")}</button>
         </div>
         <p class="crop-error" role="alert" hidden></p>
       </div>
       <div class="crop-actions">
-        <button type="button" class="crop-cancel">${t("取消","Cancel","إلغاء")}</button>
-        <button type="button" class="crop-save">${t('应用裁剪','Apply crop','تطبيق القص')}</button>
+        <button type="button" class="crop-cancel">${t("取消","Cancel","إلغاء","Cancelar","Annuler")}</button>
+        <button type="button" class="crop-save">${t('应用裁剪','Apply crop','تطبيق القص',"Aplicar recorte","Appliquer")}</button>
       </div>`;
     const get = name => dialog.querySelector('.crop-' + name);
     const canvas = get('canvas');
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error(t("无法打开裁剪工具，请刷新页面后重试。","Cannot open the crop tool. Refresh the page and try again.","تعذر فتح أداة الاقتصاص. حدّث الصفحة وحاول مجددًا."));
+    if (!ctx) throw new Error(t("无法打开裁剪工具，请刷新页面后重试。","Cannot open the crop tool. Refresh the page and try again.","تعذر فتح أداة الاقتصاص. حدّث الصفحة وحاول مجددًا.","No se pudo abrir la herramienta de recorte. Recarga la página y vuelve a intentarlo.","Impossible d’ouvrir l’outil de recadrage. Actualisez la page et réessayez."));
 
     // All measurements are in the final bitmap's pixels, independent of device width.
     let turns = 0, zoom = 1, x = 0, y = 0;
@@ -131,9 +131,10 @@
       x *= ratio;
       y *= ratio;
       zoom = value / 100;
-      get('percent').textContent = value + '%';
+      const zoomLabel = value + t('%','%','٪',' %',' %');
+      get('percent').textContent = zoomLabel;
       get('range').value = value;
-      get('range').setAttribute('aria-valuetext', value + '%');
+      get('range').setAttribute('aria-valuetext', zoomLabel);
       get('minus').disabled = value === 100;
       get('plus').disabled = value === 500;
       refresh();
@@ -198,7 +199,7 @@
         saving = true;
         get('error').hidden = true;
         get('save').disabled = true;
-        get('save').textContent = t("处理中…","Processing…","جارٍ المعالجة…");
+        get('save').textContent = t("处理中…","Processing…","جارٍ المعالجة…","Procesando…","Traitement…");
         get('tools').inert = true;
         try {
           cancelAnimationFrame(frame);
@@ -209,12 +210,12 @@
           dialog.close();
         } catch (error) {
           if (!dialog.open) return;
-          get('error').textContent = error.message || t("图片处理失败，请重试。","Cannot process the image. Try again.","تعذرت معالجة الصورة. حاول مجددًا.");
+          get('error').textContent = error.message || t("图片处理失败，请重试。","Cannot process the image. Try again.","تعذرت معالجة الصورة. حاول مجددًا.","No se pudo procesar la imagen. Vuelve a intentarlo.","Impossible de traiter l’image. Réessayez.");
           get('error').hidden = false;
           get('error').scrollIntoView({ block: 'nearest' });
           get('tools').inert = false;
           get('save').disabled = false;
-          get('save').textContent = t("应用裁剪","Apply crop","تطبيق القص");
+          get('save').textContent = t("应用裁剪","Apply crop","تطبيق القص","Aplicar recorte","Appliquer");
           saving = false;
         }
       };
@@ -225,14 +226,14 @@
         dialog.showModal();
       } catch {
         cleanUp();
-        reject(new Error(t("无法打开裁剪工具，请使用新版浏览器重试。","Cannot open the crop tool. Try a newer browser.","تعذر فتح أداة الاقتصاص. جرّب متصفحًا أحدث.")));
+        reject(new Error(t("无法打开裁剪工具，请使用新版浏览器重试。","Cannot open the crop tool. Try a newer browser.","تعذر فتح أداة الاقتصاص. جرّب متصفحًا أحدث.","No se pudo abrir la herramienta de recorte. Prueba con un navegador más reciente.","Impossible d’ouvrir l’outil de recadrage. Essayez un navigateur plus récent.")));
       }
     });
   }
 
   window.editImage = async (file, kind) => {
-    if (kind !== 'product' && kind !== 'banner') throw new Error(t("请选择商品图或首页宣传图。","Choose a product image or banner.","اختر صورة منتج أو لافتة."));
-    if (busy) throw new Error(t("请先完成当前图片的裁剪。","Finish cropping the current image first.","أكمل اقتصاص الصورة الحالية أولًا."));
+    if (kind !== 'product' && kind !== 'banner') throw new Error(t("请选择商品图或首页宣传图。","Choose a product image or banner.","اختر صورة منتج أو لافتة.","Elige una imagen de producto o un banner.","Choisissez une image de produit ou une bannière."));
+    if (busy) throw new Error(t("请先完成当前图片的裁剪。","Finish cropping the current image first.","أكمل اقتصاص الصورة الحالية أولًا.","Primero termina de recortar la imagen actual.","Terminez d’abord le recadrage de l’image en cours."));
     busy = true;
     let image;
     try {

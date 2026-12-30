@@ -2,11 +2,11 @@
 
 同一个页面提供买家和店主两种视角。试试在「管理后台」给草莓糯米喵打 8.5 折，切回「店铺前台」就能看到售价从 $49.00 变成 $41.65。
 
-直接体验 [简体中文](https://nini-island-demo.proudserval32.chatgpt.site/?lang=zh) · [English](https://nini-island-demo.proudserval32.chatgpt.site/?lang=en) · [العربية](https://nini-island-demo.proudserval32.chatgpt.site/?lang=ar) · [给 AI 的项目指南](AGENTS.md)
+直接体验 [简体中文](https://nini-island-demo.proudserval32.chatgpt.site/?lang=zh) · [English](https://nini-island-demo.proudserval32.chatgpt.site/?lang=en) · [العربية](https://nini-island-demo.proudserval32.chatgpt.site/?lang=ar) · [Español](https://nini-island-demo.proudserval32.chatgpt.site/?lang=es) · [Français](https://nini-island-demo.proudserval32.chatgpt.site/?lang=fr) · [给 AI 的项目指南](AGENTS.md)
 
-顶部地球图标可切换前后台语言。切换时会保留本轮修改、购物袋和收藏。阿拉伯语采用从右到左的布局。浏览器会记住语言偏好，链接里的 `?lang=zh`、`?lang=en`、`?lang=ar` 优先。示例商品和横幅有三语文案，自己填写的内容按原文展示。
+顶部地球图标可切换前后台语言。切换时会保留本轮修改、购物袋和收藏。阿拉伯语采用从右到左的布局。浏览器会记住语言偏好，链接里的 `?lang=zh`、`?lang=en`、`?lang=ar`、`?lang=es`、`?lang=fr` 优先。示例商品和横幅有五种语言的文案，自己填写的内容按原文展示。
 
-三种语言都用美元计价，金额保留两位小数。运费 $8.00，折后商品小计满 $99.00 包邮，满 $159.00 赠礼。中文的 8.5 折对应英语和阿拉伯语后台的 15% 优惠。调整单价请在后台编辑商品原价。
+五种语言都用美元计价，金额保留两位小数。运费 $8.00，折后商品小计满 $99.00 包邮，满 $159.00 赠礼。中文的 8.5 折对应其他四种语言后台的 15% 优惠。调整单价请在后台编辑商品原价。
 
 ## 把下面这段交给本地 AI 编程助手
 

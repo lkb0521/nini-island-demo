@@ -184,6 +184,9 @@
 :root:lang(ar) .crop-guides { letter-spacing: normal; }
 .crop-percent { direction: ltr; }
 @media (max-width: 420px) {
+  .crop-modal .crop-turn, .crop-modal .crop-reset { padding-inline: 7px; }
+  .crop-modal .crop-guides span { text-align: center; line-height: 1.25; padding-inline: 5px; }
+  .crop-modal .crop-actions button { white-space: normal; line-height: 1.2; }
   .crop-actions button { padding-inline: 9px; }
   .crop-modal .crop-close { flex: none; }
   .crop-head .crop-title { font-size: 1rem; }

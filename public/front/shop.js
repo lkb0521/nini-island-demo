@@ -50,13 +50,9 @@ function translateShop(){
 }
 function discountText(p){
   const pct=Math.round(100-p.discount*10);
-  return parent.demo.t(`${Number(p.discount)} 折`,`${pct}% off`,`خصم ${pct}٪`);
+  return parent.demo.t(`${Number(p.discount)} 折`,`${pct}% off`,`خصم ${pct}٪`,`−${pct} %`,`−${pct} %`);
 }
 function combinedTitle(a,b){return a + (parent.demo.lang==='zh'?'':' ') + b}
-function resultCount(n){
-  if(parent.demo.lang==='en')return n===1?'1 result':`${n} results`;
-  return tr('count',n);
-}
 const discounted=p=>p.discount>0 && p.discount<10 && p.originalPrice>p.price;
 function priceView(p,n=1){
   const sale=discounted(p);
@@ -159,7 +155,7 @@ function renderGrid(){
   $$('.chip').forEach(el=>el.setAttribute('aria-pressed',el.dataset.id===category));
   $$('.feel-card').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.id)===feel));
   $('#refine').hidden=!feel;
-  $('#refine').innerHTML=feel?`<button data-action="clear-feel" aria-label="${tr('clearFilter')}" style="background:${feelTypes[feel-1][2]}">${tag(feel)} ${icon('x')}</button>${resultCount(result.length)}`:'';
+  $('#refine').innerHTML=feel?`<button data-action="clear-feel" aria-label="${tr('clearFilter')}" style="background:${feelTypes[feel-1][2]}">${tag(feel)} ${icon('x')}</button>${quantityText('count',result.length)}`:'';
   $('#grid').innerHTML=result.map(productCard).join('')||(
     !products.length?empty(tr('restocking'),tr('nothing'),null):
     feel?empty(tr('noMatch'),tr('tryTexture'),'clear-feel',tr('clearTexture')):
@@ -189,7 +185,7 @@ function notify(text){
 function updateCounts(){
   const n=Object.values(cart).reduce((a,b)=>a+b,0);
   $('#badge').textContent=n>99?'99+':n;
-  $('.bag-btn').setAttribute('aria-label',tr('bagCount',n));
+  $('.bag-btn').setAttribute('aria-label',quantityText('bagCount',n));
   $('#wish-dot').hidden=!liked.size;
   $$('.heart').forEach(el=>el.setAttribute('aria-pressed',liked.has(Number(el.dataset.id))));
 }
@@ -273,9 +269,10 @@ function showSearch(resume=false){
   $('#query').oninput=e=>{query=e.target.value;searchResults()};
   searchResults();
 }
+const normalizedSearch=text=>text.toLowerCase().normalize('NFD').replace(/[\s\p{M}]/gu,'');
 function searchResults(){
-  const word=query.toLowerCase().trim().replace(/\s/g,'');
-  const hits=products.filter(p=>[p.name,p.sound,p.desc,categories[p.type],...p.feels.map(tag),p.bakery?tr('baked'):'',p.fresh?tr('new'):'',discounted(p)?categories.sale:''].join('').toLowerCase().replace(/\s/g,'').includes(word));
+  const word=normalizedSearch(query);
+  const hits=products.filter(p=>normalizedSearch([p.name,p.sound,p.desc,categories[p.type],...p.feels.map(tag),p.bakery?tr('baked'):'',p.fresh?tr('new'):'',discounted(p)?categories.sale:''].join('')).includes(word));
   $('#results').innerHTML=hits.length?hits.map(compact).join(''):`<p>${tr('noResults')}</p>`;
 }
 
@@ -293,7 +290,7 @@ function receipt(items){
 }
 function showBag(){
   const entries=Object.entries(cart);
-  const removed=removedFromBag?`<p class="hint bag-update">${tr('removed',removedFromBag)}</p>`:'';
+  const removed=removedFromBag?`<p class="hint bag-update">${quantityText('removed',removedFromBag)}</p>`:'';
   removedFromBag=0;
   if(!entries.length) return showPanel('bag',tr('bag'),removed+empty(tr('emptyBag'),tr('startShopping')),true);
   const {sum,freight,gift}=totals(cart);
@@ -325,7 +322,7 @@ function showOrders(done=false){
     const count=Object.keys(items).length;
     const removed=Object.keys(l.items).length-count;
     return `<details ${i===0?'open':''}><summary>${new Date(l.date).toLocaleString(document.documentElement.lang)}</summary>
-      ${removed?`<p class="unavailable">${tr('excluded',removed)}</p>`:''}
+      ${removed?`<p class="unavailable">${quantityText('excluded',removed)}</p>`:''}
       ${count?summary(items)+`<button data-action="restore" data-id="${i}" class="btn wide">${tr('restore')}</button>`:''}</details>`;
   }).join('');
   showPanel('orders',done?tr('saved'):tr('lists'),lists.length?`<p class="hint">${tr('savedNotice')}</p>${saved}`:empty(tr('noList'),tr('saveHint')),true);
@@ -486,4 +483,4 @@ window.onDemoLanguageChange=()=>{
   window.scrollTo({top,behavior:'instant'});
 };
 translateShop();renderFeels();renderBanners();renderCategories();renderGrid();updateCounts();highlightNav();
-if(removedFromBag) notify(tr('removedToast',removedFromBag));
+if(removedFromBag) notify(quantityText('removedToast',removedFromBag));

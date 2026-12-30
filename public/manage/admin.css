@@ -280,6 +280,8 @@ fieldset{border:0;min-width:0}legend{margin-bottom:9px}
 
 /* Localized storefront management. Keep banner text on the clear side of the photo. */
 :root:lang(en){--select-page:" · Select page"}
+:root:lang(es){--select-page:" · Seleccionar página"}
+:root:lang(fr){--select-page:" · Sélectionner la page"}
 :root:lang(ar){--select-page:" · تحديد الصفحة";--round:system-ui,"Geeza Pro",Tahoma,sans-serif}
 :root:not(:lang(zh)) .identity b{font-size:1.24rem;letter-spacing:0;-webkit-text-stroke:0;white-space:nowrap}
 :root:not(:lang(zh)) .identity small{font-size:.68rem}
@@ -291,6 +293,10 @@ fieldset{border:0;min-width:0}legend{margin-bottom:9px}
 :root:not(:lang(zh)) .mini-copy span{max-width:100%;overflow-wrap:anywhere}
 :root:not(:lang(zh)) .metric span{white-space:normal;line-height:1.28;overflow-wrap:anywhere}
 :root:not(:lang(zh)) .metric img{max-width:36%}
+:root:is(:lang(es),:lang(fr)) .rail-label{margin-inline:10px;letter-spacing:normal}
+:root:is(:lang(es),:lang(fr)) #category{width:188px;text-overflow:ellipsis}
+:root:is(:lang(es),:lang(fr)) .poster-actions .soft{white-space:normal;line-height:1.2}
+:root:is(:lang(es),:lang(fr)) .square{flex:none}
 :root:lang(ar) .identity b{font-size:1.35rem;line-height:1.2;font-weight:800}
 :root:lang(ar) .identity small{font-family:Fredoka,system-ui,sans-serif}
 :root:lang(ar) .rail-label,:root:lang(ar) #sections a,:root:lang(ar) h1{letter-spacing:normal}
@@ -331,12 +337,22 @@ fieldset{border:0;min-width:0}legend{margin-bottom:9px}
   :root:not(:lang(zh)) .poster-head{flex-wrap:wrap;gap:5px}
 }
 @media(max-width:430px){
+  :root:is(:lang(es),:lang(fr)) .switch-cell .toggle span{display:none}
+  :root:is(:lang(es),:lang(fr)) .dialog-actions button{padding-inline:9px;white-space:normal;line-height:1.25}
+  :root:is(:lang(es),:lang(fr)) .poster-actions .soft{padding-inline:8px;font-size:.85rem}
+  :root:is(:lang(es),:lang(fr)) #tools #category{width:100%;font-size:.85rem}
+  :root:is(:lang(es),:lang(fr)) #details .fields{grid-template-columns:minmax(0,1fr);gap:15px}
+  :root:is(:lang(es),:lang(fr)) #discount-preview>div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 9px}
+  :root:is(:lang(es),:lang(fr)) #discount-preview :is(img,b){grid-row:1/3}
+  :root:is(:lang(es),:lang(fr)) #discount-preview :is(s,strong){justify-self:end}
   :root:not(:lang(zh)) #sections a{font-size:.89rem}
   :root:not(:lang(zh)) .product .image-actions svg{display:none}
   :root:not(:lang(zh)) #tools .select{flex-basis:136px}
   :root:not(:lang(zh)) #bulk{padding-inline:9px}
 }
 @media(max-width:375px){
+  :root:is(:lang(es),:lang(fr)) #add svg{display:none}
+  :root:is(:lang(es),:lang(fr)) #sections a{font-size:.83rem}
   :root:not(:lang(zh)) #sections a svg,:root:not(:lang(zh)) #bulk svg{display:none}
   :root:not(:lang(zh)) .identity img{width:36px}
   :root:not(:lang(zh)) .identity b{font-size:1.02rem}

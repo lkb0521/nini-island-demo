@@ -379,8 +379,8 @@ summary{cursor:pointer;font-weight:700}
 .btn:not(.actions .btn){white-space:normal}
 .tags,.buy-row{flex-wrap:wrap}
 .compact,.article p,.menu-links>*,.list-row,.review-row{text-align:start}
-:lang(en).heading,:lang(en).feel-card strong,:lang(en).brand span{letter-spacing:0;-webkit-text-stroke:0}
-:lang(en).brand span{font-size:clamp(1.35rem,2vw,1.8rem)}
+html:is(:lang(en),:lang(es),:lang(fr)) :is(.heading,.feel-card strong,.brand span){letter-spacing:0;-webkit-text-stroke:0}
+html:is(:lang(en),:lang(es),:lang(fr)) .brand span{font-size:clamp(1.35rem,2vw,1.8rem)}
 html:not(:lang(zh)) #announcement{letter-spacing:0;line-height:1.3}
 html:not(:lang(zh)) .copy{width:34%;left:8%}
 html:not(:lang(zh)) h1{font-size:4.9cqw;letter-spacing:0;line-height:1.1;margin:0 0 1.35cqw}
@@ -424,7 +424,7 @@ html:not(:lang(zh)) .back{flex:none}
 @media(max-width:560px){
   .header:has(.utility>:nth-child(4)){display:flex;justify-content:space-between}
   .header:has(.utility>:nth-child(4)) .utility{gap:4px}
-  :lang(en).brand span{font-size:1.19rem}
+  html:is(:lang(en),:lang(es),:lang(fr)) .brand span{font-size:1.19rem}
 }
 @media(max-width:400px){
   .header:has(.utility>:nth-child(4)) .brand img{width:36px}
@@ -435,6 +435,31 @@ html:not(:lang(zh)) .back{flex:none}
 }
 @media(max-width:350px){
   html:not(:lang(zh)) .actions .btn{padding-inline:.79em;gap:.3em}
+}
+
+/* Longer labels need space around the carousel and catalog controls. */
+html:is(:lang(fr),:lang(es)){--rounded:Fredoka,Arial,sans-serif}
+html:is(:lang(fr),:lang(es)) .heading{text-align:center;text-wrap:balance}
+html:is(:lang(fr),:lang(es)) .feel-card span{text-wrap:balance}
+@media(min-width:721px) and (max-width:1170px){
+  html:is(:lang(fr),:lang(es)) .chip{padding-inline:11px}
+  html:is(:lang(fr),:lang(es)) #filters{gap:7px}
+  html:is(:lang(fr),:lang(es)) nav{gap:18px}
+}
+@media(min-width:721px) and (max-width:950px){
+  html:is(:lang(fr),:lang(es)) .actions .btn{padding-inline:.55em;gap:.28em}
+  html:is(:lang(fr),:lang(es)) .toolbar{flex-wrap:wrap;justify-content:flex-end;gap:12px}
+  html:is(:lang(fr),:lang(es)) #filters{flex:1 1 max-content;max-width:100%;justify-content:space-between}
+}
+@media(max-width:720px){
+  html:lang(fr) #filters:has([data-id="sale"]){grid-template-columns:1fr 1.2fr 1.5fr;align-items:stretch}
+  html:lang(fr) .chip{padding-inline:5px}
+}
+@media(max-width:380px){
+  html:is(:lang(fr),:lang(es)) .heading{font-size:1.32rem;gap:7px}
+  html:is(:lang(fr),:lang(es)) .feel-card strong{font-size:.86rem}
+  html:is(:lang(fr),:lang(es)) .actions .btn{padding-inline:.63em;gap:.33em}
+  html:lang(fr) .new{padding-inline:5px}
 }
 
 /* Keep the original hero artwork unmirrored; the opposite side is reserved for type. */

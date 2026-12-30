@@ -98,3 +98,42 @@ test('language changes preserve edits, translate defaults and keep USD prices',(
   assert.equal(demo.live().products[1].name,'My own title');
   assert.equal(demo.live().banners[0][1],'拉一拉，');
 });
+
+test('Spanish and French links localize both views and QR sharing without losing edits', () => {
+  const url='https://nini-island-demo.proudserval32.chatgpt.site/';
+  const {demo,nodes}=openDemo(url+'?lang=es');
+  const es=demo.read();
+  assert.equal(es.products[0].name,'Gatito mochi de fresa');
+  assert.equal(nodes['front-label'].textContent,'Tienda');
+  assert.equal(nodes.address.value,url+'?lang=es');
+  assert.match(nodes.qr.src,/share-es\.png$/);
+  assert.ok(statSync(new URL(nodes.qr.src,base)).size>0);
+  es.products[0].discount=8.5;
+  es.products[1].name='Café con leche';
+  es.banners[2].button='Mi colección';
+  demo.save(es.products,es.banners);
+  nodes.language.value='fr';
+  nodes.language.onchange();
+  const fr=demo.live();
+  assert.equal(fr.products[0].name,'Chat mochi à la fraise');
+  assert.equal(fr.products[1].name,'Café con leche');
+  assert.equal(fr.banners[2][5],'Mi colección');
+  assert.equal(demo.money(fr.products[0].price),'$41.65');
+  assert.equal(nodes['front-label'].textContent,'Boutique');
+  assert.equal(nodes.address.value,url+'?lang=fr');
+  assert.match(nodes.qr.src,/share-fr\.png$/);
+  assert.ok(statSync(new URL(nodes.qr.src,base)).size>0);
+  assert.equal(openDemo(nodes.address.value).demo.lang,'fr');
+});
+
+test('all five storefront translations preserve message placeholders', () => {
+  const rows=runInNewContext(read('front/messages.js')+'\nshopMessages');
+  const slots=text=>(text.match(/\{\d+\}/g)||[]).sort();
+  for (const [key,row] of Object.entries(rows)) {
+    assert.equal(row.length,5,key);
+    for (const text of row) {
+      assert.ok(text?.trim(),key);
+      assert.deepEqual(slots(text),slots(row[0]),key);
+    }
+  }
+});
